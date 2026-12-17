@@ -290,7 +290,9 @@ function render() {
   // 코칭 문구
   const hint = nextTierHint({ prevUsageM3: state.prevUsage, targetRatePct: state.rate, tempCorrectionPct: state.temp });
   let coach = "";
-  if (state.rate < 3 + state.temp) coach = "기본 3%부터 캐시백이 시작돼요. 아래 체크리스트로 3%만 넘겨도 시작됩니다.";
+  if (state.rate < 3 + state.temp) coach = state.temp
+    ? `기온보정 +${state.temp}%p를 반영하면 ${3 + state.temp}%부터 캐시백이 시작돼요. 체크리스트로 ${3 + state.temp}%만 넘겨도 시작됩니다.`
+    : "기본 3%부터 캐시백이 시작돼요. 아래 체크리스트로 3%만 넘겨도 시작됩니다.";
   else if (calc.capped) coach = "30%를 넘는 절감분은 캐시백에 반영되지 않아요. 캐시백은 30% 기준이 한도입니다.";
   else if (calc.ratePerM3 === 200) coach = "지금 최고 단가 구간(200원/㎥)이에요.";
   else if (hint) coach = `${hint.nextRatePct}%까지 ${hint.deltaPct}%p 남았어요. 넘기면 캐시백이 ${won(hint.deltaWon)}원 늘어요.`;
@@ -362,7 +364,7 @@ function bindInputs() {
   const updateChecks = () => {
     const picked = [...checks.querySelectorAll("input:checked")].map((i) => i.value);
     const sum = checklistTotal(picked);
-    $("checkSum").textContent = `체크 합계: ${sum}%` + (picked.length ? "" : " · 세트 3개를 모두 체크해야 5.5%가 반영됩니다.");
+      $("checkSum").textContent = `체크 합계: ${sum}%` + (sum === 0 ? " · 세트 3개를 모두 체크해야 5.5%가 반영됩니다." : "");
     return sum;
   };
   checks.addEventListener("change", updateChecks);
