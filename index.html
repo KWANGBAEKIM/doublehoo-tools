@@ -295,7 +295,7 @@
   </footer>
 </div>
 
-<div class="stickybar" id="stickyBar" role="status" aria-live="polite">
+<div class="stickybar" id="stickyBar" aria-label="예상 환급액 요약">
   <div class="sbi">
     <div class="sbl">
       <span class="sbk">예상 환급 합계</span>
@@ -355,12 +355,13 @@ function render() {
   $("savedM3").textContent = "사용량 " + calc.savedM3.toFixed(1) + "㎥";
   $("tierLabel").textContent = calc.ratePerM3 === 0 ? "지급 대상 아님" : calc.ratePerM3 + "원/㎥ 구간";
 
+  const unitStr = calc.unitWonPerM3.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   let basis =
-    `작년 ${won(state.prevUsage)}㎥ · ${won(state.prevBill)}원 기준 · ${state.rate}% 절감` +
+    `작년 ${won(state.prevUsage)}㎥ · ${calc.usedExampleUnit ? "요금 미입력" : won(state.prevBill) + "원"} 기준 · ${state.rate}% 절감` +
     (state.temp ? ` · 기온보정 +${state.temp}%p 가정` : "") +
     (state.pyeong > 0 ? ` · 평당 ${won(state.prevUsage / state.pyeong)}㎥` : "");
   if (calc.usedExampleUnit) {
-    basis += ` · 요금 미입력 → 기본 단가 ${calc.unitWonPerM3.toFixed(2)}원/㎥ 적용`;
+    basis += ` · 기본 단가 ${unitStr}원/㎥ 적용(요금 합계를 넣으면 실제 단가로 계산)`;
   }
   $("resultBasis").textContent = basis;
 
@@ -505,14 +506,21 @@ function bindInputs() {
     $("rateCustom").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
-  // 스크롤 중 미니 요약 바 (결과 카드가 화면에서 사라진 뒤에만 노출)
+  // 스크롤 중 미니 요약 바 (결과 카드가 화면 위로 지나간 뒤에만 노출 — 본문을 가리지 않음)
   const resultEl = document.querySelector(".result");
   const bar = $("stickyBar");
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      bar.classList.toggle("show", !entry.isIntersecting && entry.boundingClientRect.top < 0);
-    }, { threshold: 0 }).observe(resultEl);
-  }
+  let barRaf = 0;
+  const syncBar = () => {
+    if (barRaf) cancelAnimationFrame(barRaf);
+    barRaf = requestAnimationFrame(() => {
+      barRaf = 0;
+      const r = resultEl.getBoundingClientRect();
+      bar.classList.toggle("show", r.bottom <= 0 && window.scrollY > 0);
+    });
+  };
+  window.addEventListener("scroll", syncBar, { passive: true });
+  window.addEventListener("resize", syncBar);
+  syncBar();
 }
 
 loadState();
