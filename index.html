@@ -170,6 +170,7 @@
     </div>
     <label for="pyeong">평수</label>
     <div class="unit"><input id="pyeong" type="text" inputmode="numeric" value="24" autocomplete="off" /><span>평</span></div>
+    <p class="hint">입력하면 결과에 평당 사용량(㎥/평)이 함께 표시됩니다.</p>
   </section>
 
   <section class="card result" aria-labelledby="resultTitle" aria-live="polite">
@@ -240,7 +241,7 @@ import { calculateCashback, nextTierHint, checklistTotal, won, CASHBACK_CONFIG }
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "doublehoo_heating_calc_v1";
-const state = { prevUsage: 400, prevBill: 401500, rate: 20, temp: 0 };
+const state = { prevUsage: 400, prevBill: 401500, rate: 20, temp: 0, pyeong: 24, housing: "apartment" };
 
 const parseNum = (v) => Number(String(v).replace(/[^0-9.]/g, "")) || 0;
 const fmtInput = (el, value) => { el.value = won(value); };
@@ -254,6 +255,8 @@ function loadState() {
   $("prevUsage").value = state.prevUsage;
   $("prevBill").value = won(state.prevBill);
   $("rateCustom").value = state.rate;
+  $("pyeong").value = state.pyeong;
+  $("housingType").value = state.housing || "apartment";
   setPressed("rateSeg", "rate", state.rate);
   setPressed("tempSeg", "temp", state.temp);
 }
@@ -282,7 +285,8 @@ function render() {
   $("tierLabel").textContent = calc.ratePerM3 === 0 ? "지급 대상 아님" : calc.ratePerM3 + "원/㎥ 구간";
   $("resultBasis").textContent =
     `작년 ${won(state.prevUsage)}㎥ · ${won(state.prevBill)}원 기준 · ${state.rate}% 절감` +
-    (state.temp ? ` · 기온보정 +${state.temp}%p 가정` : "");
+    (state.temp ? ` · 기온보정 +${state.temp}%p 가정` : "") +
+    (state.pyeong > 0 ? ` · 평당 ${won(state.prevUsage / state.pyeong)}㎥` : "");
 
   const pct = Math.min(100, (state.rate / 30) * 100);
   $("gaugeFill").style.width = pct + "%";
@@ -352,6 +356,10 @@ function bindInputs() {
   });
 
   $("heatingType").addEventListener("change", render);
+
+  const pyeong = $("pyeong");
+  pyeong.addEventListener("input", () => { state.pyeong = parseNum(pyeong.value); render(); });
+  $("housingType").addEventListener("change", () => { state.housing = $("housingType").value; render(); });
   $("fillExample").addEventListener("click", () => {
     state.prevUsage = CASHBACK_CONFIG.defaultExample.prevUsageM3;
     state.prevBill = CASHBACK_CONFIG.defaultExample.prevBillWon;
