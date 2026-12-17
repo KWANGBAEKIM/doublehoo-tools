@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>도시가스 캐시백 계산기 | 2026~27 겨울 난방비·단열템 절감액 30초 계산</title>
+<meta name="description" content="작년 1~4월 도시가스 고지서 4장으로 2026~27 동절기 절약 캐시백(50/100/200원/㎥)과 난방비 절감액을 바로 계산하세요." />
+<meta name="theme-color" content="#F26B21" />
+<link rel="canonical" href="https://kwangbaekim.github.io/doublehoo-tools/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="더블후 생활 계산기" />
+<meta property="og:title" content="우리 집 겨울 난방비, 얼마 돌아올까? | 도시가스 캐시백 계산기" />
+<meta property="og:description" content="작년 1~4월 고지서 4장만 있으면 30초. 2026~27 동절기 캐시백과 난방비 절감액을 같이 계산합니다." />
+<meta property="og:url" content="https://kwangbaekim.github.io/doublehoo-tools/" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary" />
+<style>
+  :root{
+    --orange:#F26B21; --navy:#12263A; --mint:#1FAE9B;
+    --bg:#FFF9F4; --card:#FFFFFF; --line:#EADFD6; --muted:#6B7683;
+    --ok:#0F7B6C; --warn:#B45309; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--navy);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    line-height:1.55; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 96px}
+  header.hero{padding:8px 0 16px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;color:var(--orange);background:#FFF0E6;border:1px solid #FFD9C2;border-radius:999px;padding:4px 10px}
+  h1{font-size:23px;line-height:1.32;margin:10px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(18,38,58,.04)}
+  .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 6px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1;min-width:0}
+  input[type="text"], select{
+    width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;
+    font-size:16px;background:#fff;color:var(--navy);font-variant-numeric:tabular-nums;
+  }
+  input[type="text"]:focus,select:focus,button:focus-visible{outline:3px solid #FFD9C2;outline-offset:1px}
+  .unit{position:relative}
+  .unit span{position:absolute;right:12px;top:12px;color:var(--muted);font-size:14px}
+  .unit input{padding-right:34px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:52px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;color:var(--navy);font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+  .ghost{background:none;border:1px dashed var(--line);color:var(--muted);font-size:12px;border-radius:10px;padding:8px 10px;cursor:pointer}
+  .result{background:linear-gradient(160deg,#12263A,#1B3A57);color:#fff;border:none}
+  .result h2{color:#fff;opacity:.9}
+  .total{font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 2px}
+  .total small{font-size:16px;font-weight:600;opacity:.8}
+  .split{display:flex;gap:10px;margin-top:12px}
+  .split div{flex:1;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+  .split .k{font-size:11px;opacity:.75}
+  .split .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+  .gauge{margin-top:14px}
+  .track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.18)}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--orange);width:0}
+  .ticks{display:flex;justify-content:space-between;font-size:10px;opacity:.7;margin-top:4px}
+  .note{font-size:12px;opacity:.85;margin:10px 0 0}
+  .coach{margin-top:12px;background:rgba(31,174,155,.16);border:1px solid rgba(31,174,155,.5);border-radius:12px;padding:10px;font-size:13px}
+  .warn{margin-top:12px;background:#FFF7E6;color:#7A4B00;border:1px solid #FFE0A6;border-radius:12px;padding:10px;font-size:13px}
+  details{margin-top:12px}
+  summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--orange)}
+  .checks{display:grid;gap:8px;margin-top:8px}
+  .checks label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .checks input{margin-top:3px;width:18px;height:18px;accent-color:var(--orange)}
+  .checks .eff{font-size:12px;color:var(--muted);display:block}
+  .cta{display:grid;gap:10px;margin:14px 0}
+  .btn{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;font-weight:700;font-size:15px}
+  .btn-primary{background:var(--orange);color:#fff}
+  .btn-outline{border:2px solid var(--navy);color:var(--navy);background:#fff}
+  .btn-muted{background:#F1ECE7;color:#4B5563}
+  .disc{font-size:11px;color:var(--muted);margin-top:6px}
+  footer{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .shop{display:grid;gap:8px}
+  .shop a{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    text-decoration:none;color:var(--navy);background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;
+  }
+  .shop a b{color:var(--orange);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .shop a span small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .h2sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+  @media (max-width:360px){ .total{font-size:32px} h1{font-size:20px} .shop a{font-size:13px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">2026~27 동절기 · 기준일 2026-12-17</span>
+    <h1>우리 집 겨울 난방비,<br />얼마 돌아올까?</h1>
+    <p class="sub">작년 1~4월 도시가스 고지서만 있으면 30초. 캐시백과 절감액을 같이 계산합니다.</p>
+  </header>
+
+  <section class="card" aria-labelledby="step1">
+    <h2 id="step1"><span class="step">1</span> 작년 동절기 고지서</h2>
+    <div class="row">
+      <div>
+        <label for="prevUsage">사용량 합계</label>
+        <div class="unit"><input id="prevUsage" type="text" inputmode="decimal" value="400" autocomplete="off" /><span>㎥</span></div>
+        <p class="hint">2026년 1~4월 고지서 4장의 사용량 합계</p>
+      </div>
+      <div>
+        <label for="prevBill">요금 합계</label>
+        <div class="unit"><input id="prevBill" type="text" inputmode="numeric" value="401,500" autocomplete="off" /><span>원</span></div>
+        <p class="hint">같은 4장의 청구금액 합계</p>
+      </div>
+    </div>
+    <button class="ghost" type="button" id="fillExample">예시 값으로 채우기 (400㎥ · 401,500원)</button>
+  </section>
+
+  <section class="card" aria-labelledby="step2">
+    <h2 id="step2"><span class="step">2</span> 목표 절감률</h2>
+    <div class="seg" id="rateSeg" role="group" aria-label="목표 절감률 선택">
+      <button type="button" data-rate="5" aria-pressed="false">5%</button>
+      <button type="button" data-rate="10" aria-pressed="false">10%</button>
+      <button type="button" data-rate="15" aria-pressed="false">15%</button>
+      <button type="button" data-rate="20" aria-pressed="true">20%</button>
+    </div>
+    <label for="rateCustom" class="sr">목표 절감률 직접 입력</label>
+    <div class="unit" style="margin-top:10px"><input id="rateCustom" type="text" inputmode="decimal" value="20" autocomplete="off" /><span>%</span></div>
+
+    <details>
+      <summary>단열템·습관 체크리스트로 목표 채우기</summary>
+      <div class="checks" id="checks">
+        <label><input type="checkbox" value="aircap" /><span>에어캡(뽁뽁이)<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
+        <label><input type="checkbox" value="moongpung" /><span>문풍지<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
+        <label><input type="checkbox" value="curtain" /><span>두꺼운 커튼<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
+        <label><input type="checkbox" value="temp20" /><span>실내 20℃ 유지 (1℃ 낮추기)<span class="eff">+7% (한국에너지공단)</span></span></label>
+        <label><input type="checkbox" value="valve" /><span>안 쓰는 방 분배기 밸브 잠그기<span class="eff">+4.4%</span></span></label>
+        <label><input type="checkbox" value="boilerClean" /><span>보일러 배관 오염물질 제거<span class="eff">+5%</span></span></label>
+      </div>
+      <p class="hint" id="checkSum" aria-live="polite">체크 합계: 0% · 세트 3개를 모두 체크해야 5.5%가 반영됩니다.</p>
+      <button class="ghost" type="button" id="applyChecks">체크 합계를 목표 절감률로 쓰기</button>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="step3">
+    <h2 id="step3"><span class="step">3</span> 우리 집 정보 (선택)</h2>
+    <div class="row">
+      <div>
+        <label for="heatingType">난방방식</label>
+        <select id="heatingType">
+          <option value="individual" selected>개별난방</option>
+          <option value="central">중앙난방</option>
+          <option value="cooking">도시가스 취사용만</option>
+          <option value="unknown">모르겠음</option>
+        </select>
+      </div>
+      <div>
+        <label for="housingType">주거형태</label>
+        <select id="housingType">
+          <option value="apartment" selected>아파트</option>
+          <option value="villa">빌라·다세대</option>
+          <option value="house">단독·연립</option>
+          <option value="other">기타</option>
+        </select>
+      </div>
+    </div>
+    <label for="pyeong">평수</label>
+    <div class="unit"><input id="pyeong" type="text" inputmode="numeric" value="24" autocomplete="off" /><span>평</span></div>
+  </section>
+
+  <section class="card result" aria-labelledby="resultTitle" aria-live="polite">
+    <h2 id="resultTitle">이렇게 아끼면 돌려받는 돈</h2>
+    <p class="total"><span id="totalWon">96,300</span><small>원</small></p>
+    <p class="note" id="resultBasis">작년 400㎥ · 401,500원 기준 · 20% 절감</p>
+    <div class="split">
+      <div><div class="k">예상 캐시백</div><div class="v" id="cashbackWon">16,000원</div><div class="k" id="tierLabel">200원/㎥ 구간</div></div>
+      <div><div class="k">난방비 절감</div><div class="v" id="billSavingWon">80,300원</div><div class="k" id="savedM3">사용량 80㎥</div></div>
+    </div>
+    <div class="gauge">
+      <div class="track"><div class="fill" id="gaugeFill"></div></div>
+      <div class="ticks"><span>3%</span><span>10%</span><span>20%</span><span>30%</span></div>
+    </div>
+    <p class="coach" id="coach">지금 최고 단가 구간(200원/㎥)이에요.</p>
+    <div class="warn" id="heatingWarn" hidden></div>
+  </section>
+
+  <section class="card">
+    <details id="tempBox">
+      <summary>기온보정이 걱정된다면? (+%p 시나리오)</summary>
+      <div class="seg" id="tempSeg" role="group" aria-label="기온보정 시나리오" style="margin-top:10px">
+        <button type="button" data-temp="0" aria-pressed="true">보정 없음</button>
+        <button type="button" data-temp="3" aria-pressed="false">+3</button>
+        <button type="button" data-temp="5" aria-pressed="false">+5</button>
+        <button type="button" data-temp="7" aria-pressed="false">+7</button>
+        <button type="button" data-temp="9" aria-pressed="false">+9</button>
+      </div>
+      <p class="hint">기온보정은 지역·회차별로 달라요. 지난 동절기 실제 최저 기준은 3~11.5%였고, 2026~27 기준은 추후 공지됩니다. 아래 계산은 공개된 공식 예시(1℃↑ = +5%p)를 적용한 <b>가정 시나리오</b>입니다.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="ctaTitle">
+    <h2 id="ctaTitle">다음에 할 일</h2>
+    <div class="cta">
+      <a class="btn btn-outline" href="https://k-gascashback.or.kr/ko/" target="_blank" rel="noopener noreferrer">① 공식 캐시백 신청·가입 확인 →</a>
+    </div>
+    <h2 style="margin-top:16px">② 목표 채우는 단열템 3종<span class="h2sub">쿠팡 최저가</span></h2>
+    <div class="shop">
+      <a href="https://link.coupang.com/a/jwJG29Q2dU" target="_blank" rel="sponsored noopener noreferrer">
+        <span>끌리온 20m 대용량 문풍지<small>창틀·문 아래 틈 막기</small></span><b>8,630원</b>
+      </a>
+      <a href="https://link.coupang.com/a/jwJIC4Ujv2" target="_blank" rel="sponsored noopener noreferrer">
+        <span>뽁순이 무접착 7중 뽁뽁이<small>물만 뿌려 붙이는 단열 에어캡</small></span><b>19,800원</b>
+      </a>
+      <a href="https://link.coupang.com/a/jwJJ66UQeX" target="_blank" rel="sponsored noopener noreferrer">
+        <span>ZOZI 벨크로 투명 방풍비닐<small>현관·베란다 외풍 차단</small></span><b>5,900원</b>
+      </a>
+    </div>
+    <p class="disc">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 상품 가격·할인율은 2026년 12월 16일 확인 기준이며, 시점에 따라 달라질 수 있습니다.</p>
+  </section>
+
+  <footer>
+    <p><b>기준일 2026-12-17.</b> 이 계산기는 참고용이며 실제 지급 여부·금액은 K-가스캐시백 공식 산정 결과를 따릅니다.</p>
+    <p>· 2026~27 동절기 시행 2026.12~2027.3 / 신청 2027.3.31까지<br />
+       · 지급 단가 3%↑~10%미만 50원/㎥, 10%↑~20%미만 100원/㎥, 20%↑~30%이하 200원/㎥ (30% 한도, 10원 단위 절사)<br />
+       · 비교 기간은 지난 동절기(2025.12~2026.3) 사용량 = 2026년 1~4월 고지서 4장, 절감 기간은 2026.12~2027.3 사용량 = 2027년 1~4월 고지서 4장입니다.<br />
+       · 대상은 주택난방용(개별·중앙난방) 요금제이고 취사용은 제외됩니다. 중앙난방은 개인이 신청할 수 없어 관리사무소·입주자대표회의를 통한 단체 가입이 필요합니다.<br />
+       · 캐시백은 사용량(㎥) 기준이며 요금 변동과 무관합니다.<br />
+       · 기온보정: 평균기온 1℃ 상승 시 5%p 반영 예시(최저 지급기준 3→8%, 단가 기준 10/20→15/25%). 2026~27 지역별 최종 보정값·지급 시기는 미공지.<br />
+       · 출처: K-가스캐시백 「26년 동절기 도시가스 절약 캐시백 시행 알림」(2026-12-01)·제도 안내·캐시백 지급 안내(2026-12-17 확인), 한국가스공사 보도자료(2025-03-14)</p>
+    <p>입력값은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 이름·주소·고객식별번호는 받지 않습니다.</p>
+  </footer>
+</div>
+
+<script type="module">
+import { calculateCashback, nextTierHint, checklistTotal, won, CASHBACK_CONFIG } from "./calc.js";
+
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "doublehoo_heating_calc_v1";
+const state = { prevUsage: 400, prevBill: 401500, rate: 20, temp: 0 };
+
+const parseNum = (v) => Number(String(v).replace(/[^0-9.]/g, "")) || 0;
+const fmtInput = (el, value) => { el.value = won(value); };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    Object.assign(state, JSON.parse(raw));
+  } catch (e) { /* 저장값 무시 */ }
+  $("prevUsage").value = state.prevUsage;
+  $("prevBill").value = won(state.prevBill);
+  $("rateCustom").value = state.rate;
+  setPressed("rateSeg", "rate", state.rate);
+  setPressed("tempSeg", "temp", state.temp);
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function setPressed(groupId, attr, value) {
+  document.querySelectorAll(`#${groupId} button`).forEach((b) => {
+    b.setAttribute("aria-pressed", String(Number(b.dataset[attr]) === Number(value)));
+  });
+}
+
+function render() {
+  const calc = calculateCashback({
+    prevUsageM3: state.prevUsage,
+    prevBillWon: state.prevBill,
+    targetRatePct: state.rate,
+    tempCorrectionPct: state.temp,
+  });
+  $("totalWon").textContent = won(calc.totalWon);
+  $("cashbackWon").textContent = won(calc.cashbackWon) + "원";
+  $("billSavingWon").textContent = won(calc.billSavingWon) + "원";
+  $("savedM3").textContent = "사용량 " + won(calc.savedM3) + "㎥";
+  $("tierLabel").textContent = calc.ratePerM3 === 0 ? "지급 대상 아님" : calc.ratePerM3 + "원/㎥ 구간";
+  $("resultBasis").textContent =
+    `작년 ${won(state.prevUsage)}㎥ · ${won(state.prevBill)}원 기준 · ${state.rate}% 절감` +
+    (state.temp ? ` · 기온보정 +${state.temp}%p 가정` : "");
+
+  const pct = Math.min(100, (state.rate / 30) * 100);
+  $("gaugeFill").style.width = pct + "%";
+
+  // 코칭 문구
+  const hint = nextTierHint({ prevUsageM3: state.prevUsage, targetRatePct: state.rate, tempCorrectionPct: state.temp });
+  let coach = "";
+  if (state.rate < 3 + state.temp) coach = "기본 3%부터 캐시백이 시작돼요. 아래 체크리스트로 3%만 넘겨도 시작됩니다.";
+  else if (calc.capped) coach = "30%를 넘는 절감분은 캐시백에 반영되지 않아요. 캐시백은 30% 기준이 한도입니다.";
+  else if (calc.ratePerM3 === 200) coach = "지금 최고 단가 구간(200원/㎥)이에요.";
+  else if (hint) coach = `${hint.nextRatePct}%까지 ${hint.deltaPct}%p 남았어요. 넘기면 캐시백이 ${won(hint.deltaWon)}원 늘어요.`;
+  $("coach").textContent = coach;
+
+  // 난방방식 경고
+  const warn = $("heatingWarn");
+  const t = $("heatingType").value;
+  if (t === "central") {
+    warn.hidden = false;
+    warn.textContent = "중앙난방은 개인 신청이 불가합니다. 관리사무소·입주자대표회의 단체 가입 여부를 확인하세요. 난방비 절감액은 그대로 참고할 수 있습니다.";
+  } else if (t === "cooking") {
+    warn.hidden = false;
+    warn.textContent = "도시가스 취사용만 쓰는 세대는 캐시백 대상이 아닙니다(주택난방용 요금제만 해당).";
+  } else if (t === "unknown") {
+    warn.hidden = false;
+    warn.textContent = "고지서의 '요금제/계약종별'이 주택용 난방인지 확인해 보세요.";
+  } else {
+    warn.hidden = true;
+  }
+
+  saveState();
+}
+
+function bindInputs() {
+  const usage = $("prevUsage");
+  usage.addEventListener("input", () => { state.prevUsage = parseNum(usage.value); render(); });
+  usage.addEventListener("blur", () => { fmtInput(usage, state.prevUsage); });
+
+  const bill = $("prevBill");
+  bill.addEventListener("input", () => { state.prevBill = parseNum(bill.value); render(); });
+  bill.addEventListener("blur", () => { fmtInput(bill, state.prevBill); });
+
+  const rate = $("rateCustom");
+  rate.addEventListener("input", () => {
+    const v = Math.max(0, Math.min(50, parseNum(rate.value)));
+    state.rate = v;
+    setPressed("rateSeg", "rate", v);
+    render();
+  });
+
+  $("rateSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-rate]");
+    if (!b) return;
+    state.rate = Number(b.dataset.rate);
+    $("rateCustom").value = state.rate;
+    setPressed("rateSeg", "rate", state.rate);
+    render();
+  });
+
+  $("tempSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-temp]");
+    if (!b) return;
+    state.temp = Number(b.dataset.temp);
+    setPressed("tempSeg", "temp", state.temp);
+    render();
+  });
+
+  $("heatingType").addEventListener("change", render);
+  $("fillExample").addEventListener("click", () => {
+    state.prevUsage = CASHBACK_CONFIG.defaultExample.prevUsageM3;
+    state.prevBill = CASHBACK_CONFIG.defaultExample.prevBillWon;
+    $("prevUsage").value = state.prevUsage;
+    fmtInput($("prevBill"), state.prevBill);
+    render();
+  });
+
+  const checks = $("checks");
+  const updateChecks = () => {
+    const picked = [...checks.querySelectorAll("input:checked")].map((i) => i.value);
+    const sum = checklistTotal(picked);
+    $("checkSum").textContent = `체크 합계: ${sum}%` + (picked.length ? "" : " · 세트 3개를 모두 체크해야 5.5%가 반영됩니다.");
+    return sum;
+  };
+  checks.addEventListener("change", updateChecks);
+  $("applyChecks").addEventListener("click", () => {
+    const sum = updateChecks();
+    if (!sum) return;
+    state.rate = Math.min(50, sum);
+    $("rateCustom").value = state.rate;
+    setPressed("rateSeg", "rate", state.rate);
+    render();
+    $("rateCustom").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+loadState();
+bindInputs();
+render();
+</script>
+</body>
+</html>
