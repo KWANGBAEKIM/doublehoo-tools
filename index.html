@@ -27,13 +27,13 @@
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
     line-height:1.55; -webkit-text-size-adjust:100%;
   }
-  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 96px}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 112px}
   header.hero{padding:8px 0 16px}
   .badge{display:inline-block;font-size:12px;font-weight:700;color:var(--orange);background:#FFF0E6;border:1px solid #FFD9C2;border-radius:999px;padding:4px 10px}
   h1{font-size:23px;line-height:1.32;margin:10px 0 6px;letter-spacing:-.02em}
   .sub{color:var(--muted);font-size:14px;margin:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(18,38,58,.04)}
-  .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
   label{display:block;font-size:13px;font-weight:600;margin:10px 0 6px}
   .hint{font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
@@ -54,6 +54,10 @@
   }
   .seg button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
   .ghost{background:none;border:1px dashed var(--line);color:var(--muted);font-size:12px;border-radius:10px;padding:8px 10px;cursor:pointer}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btnrow .ghost{flex:1 1 auto;text-align:center}
+  .avgbox{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#FFFDFB}
+  .avgbox label{margin-top:0}
   .result{background:linear-gradient(160deg,#12263A,#1B3A57);color:#fff;border:none}
   .result h2{color:#fff;opacity:.9}
   .total{font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 2px}
@@ -75,12 +79,22 @@
   .checks label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
   .checks input{margin-top:3px;width:18px;height:18px;accent-color:var(--orange)}
   .checks .eff{font-size:12px;color:var(--muted);display:block}
+  fieldset.cgroup{border:1px dashed #E0CDBE;border-radius:14px;padding:9px 9px 4px;margin:0;background:#FFFBF7}
+  fieldset.cgroup legend{font-size:12px;font-weight:800;color:var(--navy);padding:0 6px;letter-spacing:-.01em}
+  fieldset.cgroup.done{border-color:var(--mint);background:#F2FBFA}
+  .gsum{display:block;font-size:11.5px;font-weight:700;color:var(--orange);background:#FFF0E6;border:1px solid #FFD9C2;border-radius:10px;padding:5px 8px;margin:2px 0 7px}
+  fieldset.cgroup.done .gsum{color:var(--ok);background:#E7F7F3;border-color:#9FE0D3}
+  .gitems{display:grid;gap:6px;margin-bottom:6px}
+  .gitems label{padding:7px 8px}
   .cta{display:grid;gap:10px;margin:14px 0}
   .btn{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;font-weight:700;font-size:15px}
   .btn-primary{background:var(--orange);color:#fff}
   .btn-outline{border:2px solid var(--navy);color:var(--navy);background:#fff}
   .btn-muted{background:#F1ECE7;color:#4B5563}
-  .disc{font-size:11px;color:var(--muted);margin-top:6px}
+  .adnotice{display:flex;gap:8px;align-items:flex-start;background:#FFF7E6;border:1px solid #FFE0A6;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:#7A4B00;margin:0 0 10px}
+  .adnotice .adbadge{flex:none;background:#B45309;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-top:1px}
+  .adnotice b{font-weight:800}
+  .disc{font-size:11px;color:var(--muted);margin-top:8px}
   footer{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .shop{display:grid;gap:8px}
@@ -89,10 +103,27 @@
     text-decoration:none;color:var(--navy);background:#fff;border:1px solid var(--line);
     border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;
   }
-  .shop a b{color:var(--orange);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .shop a b{color:var(--orange);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
   .shop a span small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
-  .h2sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
-  @media (max-width:360px){ .total{font-size:32px} h1{font-size:20px} .shop a{font-size:13px} }
+  .h2sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:2px}
+  .stickybar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(18,38,58,.97);color:#fff;border-top:1px solid rgba(255,255,255,.12);
+    box-shadow:0 -6px 18px rgba(18,38,58,.18);
+    transform:translateY(115%);transition:transform .18s ease;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .stickybar.show{transform:none}
+  .sbi{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px}
+  .sbl{min-width:0}
+  .sbk{display:block;font-size:10px;opacity:.72;letter-spacing:.02em}
+  .sbc{display:block;font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+  .sbv small{font-size:12px;font-weight:600;opacity:.8;margin-left:2px}
+  @media (max-width:360px){
+    .total{font-size:32px} h1{font-size:20px} .shop a{font-size:13px} .shop a b{font-size:11px}
+    .sbv{font-size:18px}
+  }
 </style>
 </head>
 <body>
@@ -117,7 +148,24 @@
         <p class="hint">같은 4장의 청구금액 합계</p>
       </div>
     </div>
-    <button class="ghost" type="button" id="fillExample">예시 값으로 채우기 (400㎥ · 401,500원)</button>
+    <div class="btnrow">
+      <button class="ghost" type="button" id="fillExample">예시 값 채우기</button>
+      <button class="ghost" type="button" id="toggleAvg" aria-expanded="false" aria-controls="avgBox">월 평균 입력(×4 자동 환산)</button>
+    </div>
+    <div class="avgbox" id="avgBox" hidden>
+      <div class="row">
+        <div>
+          <label for="avgUsage">월 평균 사용량</label>
+          <div class="unit"><input id="avgUsage" type="text" inputmode="decimal" placeholder="예: 100" autocomplete="off" /><span>㎥</span></div>
+        </div>
+        <div>
+          <label for="avgBill">월 평균 요금</label>
+          <div class="unit"><input id="avgBill" type="text" inputmode="numeric" placeholder="예: 100,375" autocomplete="off" /><span>원</span></div>
+        </div>
+      </div>
+      <button class="ghost" type="button" id="applyAvg" style="margin-top:8px;width:100%">×4로 환산해 위에 넣기</button>
+      <p class="hint">고지서 4장을 더하지 않아도 됩니다. 월 평균 × 4 = 동절기 합계로 자동 환산합니다.</p>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="step2">
@@ -134,15 +182,21 @@
     <details>
       <summary>단열템·습관 체크리스트로 목표 채우기</summary>
       <div class="checks" id="checks">
-        <label><input type="checkbox" value="aircap" /><span>에어캡(뽁뽁이)<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
-        <label><input type="checkbox" value="moongpung" /><span>문풍지<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
-        <label><input type="checkbox" value="curtain" /><span>두꺼운 커튼<span class="eff">3종 세트를 모두 체크하면 +5.5%</span></span></label>
+        <fieldset class="cgroup" id="winGroup">
+          <legend>창문 단열 3종 세트</legend>
+          <p class="gsum" id="winSum">3가지 모두 체크 시 +5.5% 일괄 반영 (1~2개만 체크하면 0%)</p>
+          <div class="gitems">
+            <label><input type="checkbox" value="aircap" /><span>에어캡(뽁뽁이)</span></label>
+            <label><input type="checkbox" value="moongpung" /><span>문풍지</span></label>
+            <label><input type="checkbox" value="curtain" /><span>두꺼운 커튼</span></label>
+          </div>
+        </fieldset>
         <label><input type="checkbox" value="temp20" /><span>실내 20℃ 유지 (1℃ 낮추기)<span class="eff">+7% (한국에너지공단)</span></span></label>
         <label><input type="checkbox" value="valve" /><span>안 쓰는 방 분배기 밸브 잠그기<span class="eff">+4.4%</span></span></label>
         <label><input type="checkbox" value="boilerClean" /><span>보일러 배관 오염물질 제거<span class="eff">+5%</span></span></label>
       </div>
-      <p class="hint" id="checkSum" aria-live="polite">체크 합계: 0% · 세트 3개를 모두 체크해야 5.5%가 반영됩니다.</p>
-      <button class="ghost" type="button" id="applyChecks">체크 합계를 목표 절감률로 쓰기</button>
+      <p class="hint" id="checkSum" aria-live="polite">체크 합계: 0% · 창문 단열은 3가지 모두 체크해야 5.5%가 반영됩니다.</p>
+      <button class="ghost" type="button" id="applyChecks" style="margin-top:8px">체크 합계를 목표 절감률로 쓰기</button>
     </details>
   </section>
 
@@ -179,11 +233,11 @@
     <p class="note" id="resultBasis">작년 400㎥ · 401,500원 기준 · 20% 절감</p>
     <div class="split">
       <div><div class="k">예상 캐시백</div><div class="v" id="cashbackWon">16,000원</div><div class="k" id="tierLabel">200원/㎥ 구간</div></div>
-      <div><div class="k">난방비 절감</div><div class="v" id="billSavingWon">80,300원</div><div class="k" id="savedM3">사용량 80㎥</div></div>
+      <div><div class="k">난방비 절감</div><div class="v" id="billSavingWon">80,300원</div><div class="k" id="savedM3">사용량 80.0㎥</div></div>
     </div>
     <div class="gauge">
       <div class="track"><div class="fill" id="gaugeFill"></div></div>
-      <div class="ticks"><span>3%</span><span>10%</span><span>20%</span><span>30%</span></div>
+      <div class="ticks"><span id="tickA">3%</span><span id="tickB">10%</span><span id="tickC">20%</span><span>30%</span></div>
     </div>
     <p class="coach" id="coach">지금 최고 단가 구간(200원/㎥)이에요.</p>
     <div class="warn" id="heatingWarn" hidden></div>
@@ -208,19 +262,23 @@
     <div class="cta">
       <a class="btn btn-outline" href="https://k-gascashback.or.kr/ko/" target="_blank" rel="noopener noreferrer">① 공식 캐시백 신청·가입 확인 →</a>
     </div>
-    <h2 style="margin-top:16px">② 목표 채우는 단열템 3종<span class="h2sub">쿠팡 최저가</span></h2>
+    <h2 style="margin-top:16px">② 목표 채우는 단열템 3종<span class="h2sub">쿠팡 추천템 · 실시간 가격 확인</span></h2>
+    <div class="adnotice" role="note">
+      <span class="adbadge">광고</span>
+      <span>이 페이지는 <b>쿠팡 파트너스 활동</b>의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+    </div>
     <div class="shop">
       <a href="https://link.coupang.com/a/jwJG29Q2dU" target="_blank" rel="sponsored noopener noreferrer">
-        <span>끌리온 20m 대용량 문풍지<small>창틀·문 아래 틈 막기</small></span><b>8,630원</b>
+        <span>끌리온 20m 대용량 문풍지<small>창틀·문 아래 틈 막기</small></span><b>쿠팡에서 현재가 확인 →</b>
       </a>
       <a href="https://link.coupang.com/a/jwJIC4Ujv2" target="_blank" rel="sponsored noopener noreferrer">
-        <span>뽁순이 무접착 7중 뽁뽁이<small>물만 뿌려 붙이는 단열 에어캡</small></span><b>19,800원</b>
+        <span>뽁순이 무접착 7중 뽁뽁이<small>물만 뿌려 붙이는 단열 에어캡</small></span><b>쿠팡에서 현재가 확인 →</b>
       </a>
       <a href="https://link.coupang.com/a/jwJJ66UQeX" target="_blank" rel="sponsored noopener noreferrer">
-        <span>ZOZI 벨크로 투명 방풍비닐<small>현관·베란다 외풍 차단</small></span><b>5,900원</b>
+        <span>ZOZI 벨크로 투명 방풍비닐<small>현관·베란다 외풍 차단</small></span><b>쿠팡에서 현재가 확인 →</b>
       </a>
     </div>
-    <p class="disc">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 상품 가격·할인율은 2026년 12월 16일 확인 기준이며, 시점에 따라 달라질 수 있습니다.</p>
+    <p class="disc">상품명은 예시이며, 가격·재고·할인은 시점에 따라 달라지므로 링크에서 현재가를 확인하세요.</p>
   </section>
 
   <footer>
@@ -229,6 +287,7 @@
        · 지급 단가 3%↑~10%미만 50원/㎥, 10%↑~20%미만 100원/㎥, 20%↑~30%이하 200원/㎥ (30% 한도, 10원 단위 절사)<br />
        · 비교 기간은 지난 동절기(2025.12~2026.3) 사용량 = 2026년 1~4월 고지서 4장, 절감 기간은 2026.12~2027.3 사용량 = 2027년 1~4월 고지서 4장입니다.<br />
        · 대상은 주택난방용(개별·중앙난방) 요금제이고 취사용은 제외됩니다. 중앙난방은 개인이 신청할 수 없어 관리사무소·입주자대표회의를 통한 단체 가입이 필요합니다.<br />
+       · <b>제외 대상:</b> 전입·명의변경 1년 미만(전년도 동일 고객번호 이력 없음), 사용량 0 또는 조회불가 월이 존재하는 경우는 산정에서 제외됩니다.<br />
        · 캐시백은 사용량(㎥) 기준이며 요금 변동과 무관합니다.<br />
        · 기온보정: 평균기온 1℃ 상승 시 5%p 반영 예시(최저 지급기준 3→8%, 단가 기준 10/20→15/25%). 2026~27 지역별 최종 보정값·지급 시기는 미공지.<br />
        · 출처: K-가스캐시백 「26년 동절기 도시가스 절약 캐시백 시행 알림」(2026-12-01)·제도 안내·캐시백 지급 안내(2026-12-17 확인), 한국가스공사 보도자료(2025-03-14)</p>
@@ -236,15 +295,26 @@
   </footer>
 </div>
 
+<div class="stickybar" id="stickyBar" role="status" aria-live="polite">
+  <div class="sbi">
+    <div class="sbl">
+      <span class="sbk">예상 환급 합계</span>
+      <span class="sbc" id="sbSub">캐시백 16,000원 · 절감 80,300원</span>
+    </div>
+    <div class="sbv"><span id="sbTotal">96,300</span><small>원</small></div>
+  </div>
+</div>
+
 <script type="module">
 import { calculateCashback, nextTierHint, checklistTotal, won, CASHBACK_CONFIG } from "./calc.js";
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "doublehoo_heating_calc_v1";
-const state = { prevUsage: 400, prevBill: 401500, rate: 20, temp: 0, pyeong: 24, housing: "apartment" };
+const state = { prevUsage: 400, prevBill: 401500, rate: 20, temp: 0, pyeong: 24, housing: "apartment", heating: "individual" };
 
 const parseNum = (v) => Number(String(v).replace(/[^0-9.]/g, "")) || 0;
 const fmtInput = (el, value) => { el.value = won(value); };
+const WINDOW_SET = ["aircap", "moongpung", "curtain"];
 
 function loadState() {
   try {
@@ -257,6 +327,7 @@ function loadState() {
   $("rateCustom").value = state.rate;
   $("pyeong").value = state.pyeong;
   $("housingType").value = state.housing || "apartment";
+  $("heatingType").value = state.heating || "individual";
   setPressed("rateSeg", "rate", state.rate);
   setPressed("tempSeg", "temp", state.temp);
 }
@@ -281,15 +352,25 @@ function render() {
   $("totalWon").textContent = won(calc.totalWon);
   $("cashbackWon").textContent = won(calc.cashbackWon) + "원";
   $("billSavingWon").textContent = won(calc.billSavingWon) + "원";
-  $("savedM3").textContent = "사용량 " + won(calc.savedM3) + "㎥";
+  $("savedM3").textContent = "사용량 " + calc.savedM3.toFixed(1) + "㎥";
   $("tierLabel").textContent = calc.ratePerM3 === 0 ? "지급 대상 아님" : calc.ratePerM3 + "원/㎥ 구간";
-  $("resultBasis").textContent =
+
+  let basis =
     `작년 ${won(state.prevUsage)}㎥ · ${won(state.prevBill)}원 기준 · ${state.rate}% 절감` +
     (state.temp ? ` · 기온보정 +${state.temp}%p 가정` : "") +
     (state.pyeong > 0 ? ` · 평당 ${won(state.prevUsage / state.pyeong)}㎥` : "");
+  if (calc.usedExampleUnit) {
+    basis += ` · 요금 미입력 → 기본 단가 ${calc.unitWonPerM3.toFixed(2)}원/㎥ 적용`;
+  }
+  $("resultBasis").textContent = basis;
 
   const pct = Math.min(100, (state.rate / 30) * 100);
   $("gaugeFill").style.width = pct + "%";
+
+  // 게이지 눈금 — 기온보정 반영 시 3+c / 10+c / 20+c
+  $("tickA").textContent = (CASHBACK_CONFIG.baseThresholdsPct.start + state.temp) + "%";
+  $("tickB").textContent = (CASHBACK_CONFIG.baseThresholdsPct.tier2 + state.temp) + "%";
+  $("tickC").textContent = (CASHBACK_CONFIG.baseThresholdsPct.tier3 + state.temp) + "%";
 
   // 코칭 문구
   const hint = nextTierHint({ prevUsageM3: state.prevUsage, targetRatePct: state.rate, tempCorrectionPct: state.temp });
@@ -318,6 +399,11 @@ function render() {
     warn.hidden = true;
   }
 
+  // 하단 미니 요약 바
+  $("sbTotal").textContent = won(calc.totalWon);
+  $("sbSub").textContent = `캐시백 ${won(calc.cashbackWon)}원 · 절감 ${won(calc.billSavingWon)}원`;
+
+  state.heating = $("heatingType").value;
   saveState();
 }
 
@@ -355,11 +441,12 @@ function bindInputs() {
     render();
   });
 
-  $("heatingType").addEventListener("change", render);
+  $("heatingType").addEventListener("change", () => { state.heating = $("heatingType").value; render(); });
 
   const pyeong = $("pyeong");
   pyeong.addEventListener("input", () => { state.pyeong = parseNum(pyeong.value); render(); });
   $("housingType").addEventListener("change", () => { state.housing = $("housingType").value; render(); });
+
   $("fillExample").addEventListener("click", () => {
     state.prevUsage = CASHBACK_CONFIG.defaultExample.prevUsageM3;
     state.prevBill = CASHBACK_CONFIG.defaultExample.prevBillWon;
@@ -368,11 +455,43 @@ function bindInputs() {
     render();
   });
 
+  // 월 평균 입력(×4 자동 환산)
+  const avgToggle = $("toggleAvg");
+  const avgBox = $("avgBox");
+  avgToggle.addEventListener("click", () => {
+    const open = avgBox.hidden;
+    avgBox.hidden = !open;
+    avgToggle.setAttribute("aria-expanded", String(open));
+    if (open) $("avgUsage").focus();
+  });
+  $("applyAvg").addEventListener("click", () => {
+    const u = parseNum($("avgUsage").value);
+    const b = parseNum($("avgBill").value);
+    if (!u && !b) { $("avgUsage").focus(); return; }
+    if (u) {
+      state.prevUsage = Math.round(u * 4 * 10) / 10;
+      $("prevUsage").value = state.prevUsage;
+    }
+    if (b) {
+      state.prevBill = Math.round(b * 4);
+      fmtInput($("prevBill"), state.prevBill);
+    }
+    avgBox.hidden = true;
+    avgToggle.setAttribute("aria-expanded", "false");
+    render();
+    $("prevUsage").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   const checks = $("checks");
   const updateChecks = () => {
     const picked = [...checks.querySelectorAll("input:checked")].map((i) => i.value);
     const sum = checklistTotal(picked);
-      $("checkSum").textContent = `체크 합계: ${sum}%` + (sum === 0 ? " · 세트 3개를 모두 체크해야 5.5%가 반영됩니다." : "");
+    const winAll = WINDOW_SET.every((k) => picked.includes(k));
+    $("winGroup").classList.toggle("done", winAll);
+    $("winSum").textContent = winAll
+      ? "3가지 모두 체크됨 · +5.5% 반영"
+      : "3가지 모두 체크 시 +5.5% 일괄 반영 (1~2개만 체크하면 0%)";
+    $("checkSum").textContent = `체크 합계: ${sum}%` + (sum === 0 ? " · 창문 단열은 3가지 모두 체크해야 5.5%가 반영됩니다." : "");
     return sum;
   };
   checks.addEventListener("change", updateChecks);
@@ -385,6 +504,15 @@ function bindInputs() {
     render();
     $("rateCustom").scrollIntoView({ behavior: "smooth", block: "center" });
   });
+
+  // 스크롤 중 미니 요약 바 (결과 카드가 화면에서 사라진 뒤에만 노출)
+  const resultEl = document.querySelector(".result");
+  const bar = $("stickyBar");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle("show", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }, { threshold: 0 }).observe(resultEl);
+  }
 }
 
 loadState();
