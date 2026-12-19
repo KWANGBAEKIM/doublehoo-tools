@@ -305,7 +305,7 @@
             <h3>메뉴가 10개 이상이라면? 월 정산 자동화</h3>
             <p>배민·쿠팡·요기요 전체 메뉴 마진표와 월간 손익 대시보드를 엑셀로 한 번에 관리하세요.</p>
             <div class="cta-links">
-              <a class="btn btn-disabled" id="ctaLittly" href="#littly-pending" data-status="pending">리틀리 배달 킷 (URL 연결 예정)</a>
+              <a class="btn btn-primary" id="ctaLittly" href="https://litt.ly/doublehoo/sale/9aR4sV4" target="_blank" rel="noopener noreferrer">리틀리 배달 킷 15,000원</a>
               <a class="btn btn-primary" id="ctaKmong" href="https://kmong.com/gig/937281" target="_blank" rel="noopener noreferrer">크몽 정산 엑셀 (#937281)</a>
             </div>
           </div>
@@ -703,13 +703,7 @@
             showToast("셀러 마진 계산기 오픈 준비 중입니다.");
           });
         });
-        $("ctaLittly").addEventListener("click", (e) => {
-          trackEvent("cta_click_littly");
-          if ($("ctaLittly").dataset.status === "pending") {
-            e.preventDefault();
-            showToast("리틀리 배달 킷 최종 URL 연결 준비 중입니다.");
-          }
-        });
+        $("ctaLittly").addEventListener("click", () => trackEvent("cta_click_littly"));
         $("ctaKmong").addEventListener("click", () => trackEvent("cta_click_kmong"));
 
         const loadedFromHash = applyHashParams();
