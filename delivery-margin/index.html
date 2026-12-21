@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!--
-    [제니 대리] 2026-12-21 KST
-    Changelog (v1.2 -> v1.2.1 경량 전환 패치):
-    - 상단 '온라인 셀러용' 비활성 탭 숨김 처리
-    - 결과 연동 문맥형 CTA 분기 (표시값 소수 1자리 반올림 기준: <0% 적자 / 0~14.9% 저마진 → 크몽 정산 대사 툴(미확정 가격 미표기), >=15.0% 정상 마진 → 리틀리 배달 킷 15,000원)
-    - 원이 사원 확정 확인 권유형 문구 3종 반영 (과장·단정 표현 금지)
-    - GA4(G-MB9FM0SHN8) 로더 및 calc_start(탭 세션당 1회·sessionStorage 가드), calc_complete(1.5초 디바운스), cta_click_littly, cta_click_kmong 유지(수동 page_view 제거)
+    [제니 대리] 2026-12-21 17:10 KST
+    Changelog (v1.2.1 -> v1.3):
+    - 리나 실장 라이브 반영 사항 동기화: -0.0% / -0원 표기 정규화 및 리틀리 실제 URL(https://litt.ly/doublehoo/sale/9aR4sV4) 연결(미연결 토스트 분기 제거)
+    - 원가율 % 빠른 버튼 추가: 25·30·35·40% (현재 메뉴 판매가 기준 재료비 자동 입력)
+    - 월/건당 광고비·즉시할인 입력 분리 (점주 부담 쿠폰 정가/결제액 토글 유지)
+    - 카톡 공유용 1장 결과 이미지 저장 + '원가·세부 마진 숨기기' 기본 ON
+    - GA4(G-MB9FM0SHN8), 문맥형 CTA 분기, 비활성 '온라인 셀러용' 탭 숨김 유지
   -->
-  <title>1인 가게 배달 마진기 v1.2.1 | 더블후 툴즈 (doublehoo-tools)</title>
-  <meta name="description" content="배민·쿠팡이츠·요기요 상생요금제 수수료와 부가세 10%, 쿠폰 기준, 일반·간이과세까지 계산하는 1인 가게 배달 마진 계산기" />
+  <title>1인 가게 배달 마진기 v1.3 | 더블후 툴즈 (doublehoo-tools)</title>
+  <meta name="description" content="배민·쿠팡이츠·요기요 상생요금제 수수료, 부가세 10%, 즉시할인·광고비 분리, 원가율 빠른 버튼, 카톡 공유용 1장 결과 이미지를 지원하는 1인 가게 배달 마진 계산기" />
   <!-- Google tag (gtag.js) - G-MB9FM0SHN8 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MB9FM0SHN8"></script>
   <script>
@@ -51,13 +52,14 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 18px 14px 48px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--text); text-decoration: none; }
     .brand-badge { background: #111827; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
     .nav-switch { display: flex; gap: 6px; background: #e5eaf0; padding: 4px; border-radius: 10px; }
     .nav-switch a { text-decoration: none; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 7px; color: var(--muted); }
     .nav-switch a.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .nav-switch a.is-hidden-tab { display: none !important; }
     .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
     .hero h1 { margin: 0 0 6px; font-size: 21px; letter-spacing: -0.02em; }
     .hero p { margin: 0; font-size: 13px; color: #dbeafe; }
@@ -65,11 +67,16 @@
     @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
     .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 800; }
-    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: var(--primary); }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: var(--primary); white-space: nowrap; }
     .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .preset-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
     .preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ratio-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; padding: 8px 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; }
+    .ratio-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .ratio-btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .ratio-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .ratio-btn.active { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
     .field { margin-bottom: 10px; }
@@ -84,6 +91,7 @@
     .seg-btn { border: none; background: transparent; padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
     .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .tier-note { font-size: 11px; color: var(--muted); margin: 6px 0 0; }
+    .section-divider { font-size: 11.5px; font-weight: 800; color: #334155; background: #f1f5f9; border-radius: 8px; padding: 5px 10px; margin: 10px 0 8px; }
     .alert { border-radius: 10px; padding: 11px 13px; font-size: 12px; font-weight: 700; margin-bottom: 10px; display: none; }
     .alert.danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
     .alert.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
@@ -91,12 +99,12 @@
     .result-box.tier1 { background: #f8fafc; border: 1px solid #cbd5e1; }
     .result-box.tier2 { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
     .result-box.tier2.negative { background: var(--danger-bg); border-color: var(--danger-border); }
-    .res-label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .res-label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .res-val { font-size: 26px; font-weight: 900; letter-spacing: -0.02em; margin: 4px 0 2px; }
     .res-sub { font-size: 12px; color: var(--muted); }
-    .bep-bar { display: flex; justify-content: space-between; align-items: center; background: #111827; color: #fff; padding: 12px 14px; border-radius: 10px; margin-bottom: 12px; }
+    .bep-bar { display: flex; justify-content: space-between; align-items: center; background: #111827; color: #fff; padding: 12px 14px; border-radius: 10px; margin-bottom: 12px; gap: 8px; }
     .bep-bar span { font-size: 12px; color: #cbd5e1; }
-    .bep-bar strong { font-size: 17px; color: #93c5fd; }
+    .bep-bar strong { font-size: 17px; color: #93c5fd; white-space: nowrap; }
     .breakdown { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
     .breakdown td { padding: 6px 2px; border-bottom: 1px dashed #e2e8f0; }
     .breakdown td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -107,12 +115,12 @@
     .btn { border: none; border-radius: 10px; padding: 10px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-kakao { background: #fee500; color: #191919; }
+    .btn-kakao:hover { background: #fada0a; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-    .btn-disabled { background: #f1f5f9; color: #64748b; border: 1px dashed #cbd5e1; }
-    .check-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--muted); margin: 6px 0; }
+    .check-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--muted); margin: 6px 0; cursor: pointer; }
     .check-row input { margin-top: 3px; }
-    .nav-switch a.is-hidden-tab { display: none !important; }
     .cta-card { background: #f8fafc; border: 1px solid #dbeafe; border-radius: 12px; padding: 14px; margin-top: 12px; }
     .cta-card.cta-deficit { background: var(--danger-bg); border-color: var(--danger-border); }
     .cta-card.cta-low { background: var(--warn-bg); border-color: var(--warn-border); }
@@ -138,7 +146,7 @@
     <div class="topbar">
       <a class="brand" href="../">
         <span>doublehoo-tools</span>
-        <span class="brand-badge">배달 사장님용 v1.2.1</span>
+        <span class="brand-badge">배달 사장님용 v1.3</span>
       </a>
       <nav class="nav-switch" aria-label="도구 전환">
         <a id="tabSellerInactive" class="is-hidden-tab" href="../seller-margin/" hidden aria-hidden="true" tabindex="-1">온라인 셀러용</a>
@@ -147,29 +155,32 @@
     </div>
 
     <section class="hero">
-      <h1>1인 가게 배달 마진기 v1.2.1</h1>
-      <p>배민·쿠팡이츠·요기요 수수료 + 부가세 10% + 포장비 + 일반/간이과세 실질 공헌이익을 10초 만에 계산합니다. (기준일 2026.12 · 참고용 추정치)</p>
+      <h1>1인 가게 배달 마진기 v1.3</h1>
+      <p>원가율 빠른 버튼(25·30·35·40%) · 광고비·즉시할인 분리 · 카톡 공유용 1장 결과 이미지까지 한 번에 점검합니다. (기준일 2026.12 · 참고용 추정치)</p>
     </section>
 
     <div class="grid">
       <div>
         <section class="card">
           <div class="card-title">
-            <span>1. 대표 메뉴 10종 원클릭 프리셋</span>
+            <span>1. 대표 메뉴 10종 & 원가율 빠른 설정</span>
             <span class="pill">업종 평균 가정치(수정 가능)</span>
           </div>
           <div class="preset-grid" id="presetGrid"></div>
 
           <div class="field-row">
             <div class="field">
-              <label for="price">메뉴 판매가</label>
+              <label for="price">메뉴 판매가 (정가)</label>
               <div class="input-wrap">
                 <input type="number" id="price" min="0" step="100" value="22000" />
                 <span class="unit">원</span>
               </div>
             </div>
             <div class="field">
-              <label for="ingredient">재료비 (레시피 원가)</label>
+              <label for="ingredient">
+                <span>재료비 (레시피 원가)</span>
+                <span id="costRatioHint" style="color:var(--primary); font-weight:800;">원가율 31.8%</span>
+              </label>
               <div class="input-wrap">
                 <input type="number" id="ingredient" min="0" step="100" value="7000" />
                 <span class="unit">원</span>
@@ -177,14 +188,24 @@
             </div>
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="packaging">포장비 (용기·봉투, 변동비)</label>
-              <div class="input-wrap">
-                <input type="number" id="packaging" min="0" step="50" value="900" />
-                <span class="unit">원</span>
-              </div>
+          <div class="ratio-bar" id="costRatioGroup" aria-label="원가율 빠른 버튼">
+            <span class="ratio-label">원가율 % 빠른 버튼</span>
+            <button type="button" class="ratio-btn" data-ratio="25">25%</button>
+            <button type="button" class="ratio-btn" data-ratio="30">30%</button>
+            <button type="button" class="ratio-btn" data-ratio="35">35%</button>
+            <button type="button" class="ratio-btn" data-ratio="40">40%</button>
+          </div>
+
+          <div class="field">
+            <label for="packaging">포장비 (용기·봉투, 건당 변동비)</label>
+            <div class="input-wrap">
+              <input type="number" id="packaging" min="0" step="50" value="900" />
+              <span class="unit">원</span>
             </div>
+          </div>
+
+          <div class="section-divider">할인 항목 분리 (쿠폰 vs 즉시할인)</div>
+          <div class="field-row">
             <div class="field">
               <label for="coupon">점주 부담 쿠폰 할인</label>
               <div class="input-wrap">
@@ -192,13 +213,38 @@
                 <span class="unit">원</span>
               </div>
             </div>
+            <div class="field">
+              <label for="instantDiscount">즉시할인 (점주 부담)</label>
+              <div class="input-wrap">
+                <input type="number" id="instantDiscount" min="0" step="100" value="0" />
+                <span class="unit">원</span>
+              </div>
+            </div>
           </div>
 
           <div class="field">
-            <label>쿠폰 적용 시 중개수수료 부과 기준</label>
+            <label>할인(쿠폰·즉시할인) 적용 시 중개수수료 부과 기준</label>
             <div class="seg-group" id="couponBaseGroup">
               <button type="button" class="seg-btn active" data-val="list_price">정가 기준 (보수적)</button>
               <button type="button" class="seg-btn" data-val="paid_price">결제액 기준 (할인후)</button>
+            </div>
+          </div>
+
+          <div class="section-divider">광고비 분리 (건당 vs 월간)</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="adPerOrder">건당 광고비 (클릭·노출 등)</label>
+              <div class="input-wrap">
+                <input type="number" id="adPerOrder" min="0" step="100" value="0" />
+                <span class="unit">원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="adMonthly">월 광고비 (깃발·고정광고)</label>
+              <div class="input-wrap">
+                <input type="number" id="adMonthly" min="0" step="10000" value="0" />
+                <span class="unit">원</span>
+              </div>
             </div>
           </div>
         </section>
@@ -241,7 +287,7 @@
               </div>
             </div>
             <div class="field">
-              <label for="fixedMonthly">월 고정비 (선택 · 참고용)</label>
+              <label for="fixedMonthly">월 고정비 (임대료·인건비)</label>
               <div class="input-wrap">
                 <input type="number" id="fixedMonthly" min="0" step="100000" value="0" placeholder="임대료·인건비" />
                 <span class="unit">원</span>
@@ -286,7 +332,7 @@
               <span id="marginRate">공헌이익률 31.0% (판매가 기준)</span>
             </div>
             <div class="res-val" id="netMargin">6,824원</div>
-            <div class="res-sub" id="fixedRefText">고정비(임대료·인건비) 미포함 공헌이익 기준</div>
+            <div class="res-sub" id="fixedRefText">월 고정비·월 광고비 미포함 공헌이익 기준</div>
           </div>
 
           <div class="bep-bar">
@@ -296,35 +342,36 @@
 
           <table class="breakdown" aria-label="세부 내역">
             <tbody>
-              <tr><td>고객 실결제액 (판매가 - 쿠폰)</td><td id="bdPaid">22,000원</td></tr>
+              <tr><td>고객 실결제액 (판매가 - 쿠폰 - 즉시할인)</td><td id="bdPaid">22,000원</td></tr>
               <tr><td>중개 + 결제수수료 + 점주배달비 (VAT 별도)</td><td id="bdFeeEx">-5,276원</td></tr>
               <tr><td>수수료·배달비 부가세 10% (×0.1)</td><td id="bdFeeVat">-528원</td></tr>
               <tr><td>재료비 + 포장비 (건당 변동비)</td><td id="bdCost">-7,900원</td></tr>
+              <tr><td>건당 광고비 (클릭·노출 변동비)</td><td id="bdAdOrder">0원</td></tr>
               <tr><td id="bdTaxLabel">예상 부가세 (일반과세 보수적)</td><td id="bdTax">-1,472원</td></tr>
             </tbody>
           </table>
 
           <div class="footnote" id="taxFootnote">
-            일반과세자는 의제매입세액 미반영 및 납부 부가세 0원 하한(환급 미반영) 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 고정비(임대료·인건비)는 별도입니다.
+            일반과세자는 의제매입세액 미반영 및 납부 부가세 0원 하한(환급 미반영) 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 월 고정비·월 광고비는 별도입니다.
           </div>
 
           <div class="actions three">
-            <button type="button" class="btn btn-primary" id="btnCardPng">결과 카드 PNG</button>
-            <button type="button" class="btn btn-outline" id="btnCardCopy">카드 복사</button>
+            <button type="button" class="btn btn-kakao" id="btnCardPng">카톡 공유 이미지 저장</button>
+            <button type="button" class="btn btn-outline" id="btnCardCopy">이미지 복사</button>
             <button type="button" class="btn btn-outline" id="btnShareUrl">URL 복사 (#)</button>
           </div>
 
           <label class="check-row">
+            <input type="checkbox" id="hideCostOnCard" checked />
+            <span><strong>원가·세부 마진 숨기기</strong> (카톡 공유용 기본 ON — 개별 재료비·포장비·광고비·세부 마진 금액 제외)</span>
+          </label>
+          <label class="check-row">
             <input type="checkbox" id="excludeSensitive" checked />
-            <span>URL 해시(#) 공유 시 민감값(재료비·포장비·고정비) 제외 — 프리셋은 원가 유지, 직접 입력 메뉴는 원가·포장비 0원 기준 계산됩니다</span>
+            <span>URL 해시(#) 공유 시 민감값(재료비·포장비·광고비·고정비) 제외</span>
           </label>
           <div id="sensitiveWarn" class="alert warn" style="display:none; margin-top:6px;">
-            주의: 공유 URL 해시(#)에 재료비·포장비가 포함됩니다. 서버로 전송되지는 않으나 링크를 받은 사람이 원가를 볼 수 있습니다.
+            주의: 공유 URL 해시(#)에 원가·광고비가 포함됩니다. 서버로 전송되지는 않으나 링크를 받은 사람이 볼 수 있습니다.
           </div>
-          <label class="check-row">
-            <input type="checkbox" id="hideCostOnCard" checked />
-            <span>결과 카드에서 개별 재료비·포장비 숨김 (단, 판매가·공헌이익 표기로 합계 원가 추산 가능)</span>
-          </label>
 
           <div class="cta-card cta-normal" id="ctaCard" data-cta-tier="normal">
             <h3 id="ctaHeadline">마진이 15% 이상으로 계산됐어요. 메뉴·가격 구성을 한 번 더 점검해 보세요.</h3>
@@ -339,7 +386,7 @@
         <section class="card">
           <div class="card-title">
             <span>주요 플랫폼 구간별 즉시 비교</span>
-            <span class="pill">입력 결제수수료율 반영 · 2026.12 기준</span>
+            <span class="pill">입력 할인·건당광고 반영 · 2026.12</span>
           </div>
           <table class="cmp-table">
             <thead>
@@ -367,7 +414,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "dh_delivery_margin_v1_2";
+      const STORAGE_KEY = "dh_delivery_margin_v1_3";
 
       const PRESETS = [
         { id: "cafe_set", name: "아메리카노+디저트 세트", price: 12000, ingredient: 2500, packaging: 700 },
@@ -382,7 +429,6 @@
         { id: "jokbal", name: "족발·보쌈 중", price: 38000, ingredient: 11200, packaging: 1200 }
       ];
 
-      // 배민·쿠팡 상생요금제 3구간(7.8/6.8/2.0%) + 요기요 2구간 + 포장 3종 (2026.12 기준)
       const PLATFORMS = [
         { id: "baemin_t1", label: "배민·쿠팡 상위 35% 이내 (중개 7.8% · 배달 2,900원 · 2026.12)", broker: 7.8, pg: 3.0, delivery: 2900 },
         { id: "baemin_t2", label: "배민·쿠팡 상위 35~80% (중개 6.8% · 배달 2,900원 · 2026.12)", broker: 6.8, pg: 3.0, delivery: 2900 },
@@ -394,8 +440,25 @@
         { id: "pickup_coupang", label: "포장 주문 — 쿠팡이츠 (중개 0% · 배달 0원 · 2026.12)", broker: 0.0, pg: 3.0, delivery: 0 }
       ];
 
-      function calcMargin(price, ingredient, packaging, brokerRate, pgRate, delivery, coupon, couponBase, taxMode) {
-        const paid = Math.max(0, price - coupon);
+      function normZero(n) {
+        return Object.is(n, -0) || n === 0 ? 0 : n;
+      }
+      function fmtWon(v) {
+        const rounded = normZero(Math.round(Number(v) || 0));
+        return rounded.toLocaleString("ko-KR") + "원";
+      }
+      function fmtPct(v) {
+        const fixed = Number(v || 0).toFixed(1);
+        return (fixed === "-0.0" ? "0.0" : fixed) + "%";
+      }
+      function numPct(v) {
+        const fixed = Number(v || 0).toFixed(1);
+        return Number(fixed === "-0.0" ? "0.0" : fixed);
+      }
+
+      function calcMargin(price, ingredient, packaging, brokerRate, pgRate, delivery, coupon, instantDiscount, adPerOrder, couponBase, taxMode) {
+        const totalDiscount = coupon + instantDiscount;
+        const paid = Math.max(0, price - totalDiscount);
         const brokerBase = couponBase === "list_price" ? price : paid;
         const brokerFee = brokerBase * brokerRate;
         const pgFee = paid * pgRate;
@@ -404,7 +467,7 @@
         const totalFeeIncVat = totalFeeExVat * 1.1;
 
         const cashSettlement = paid - totalFeeIncVat;
-        const pretaxMargin = cashSettlement - ingredient - packaging;
+        const pretaxMargin = cashSettlement - ingredient - packaging - adPerOrder;
 
         let vatPayable = 0;
         let netMargin = pretaxMargin;
@@ -420,12 +483,12 @@
         const marginRate = price > 0 ? (netMargin / price) * 100.0 : 0.0;
         const settlementRate = price > 0 ? (cashSettlement / price) * 100.0 : 0.0;
         return {
-          paid, brokerFee, pgFee, totalFeeExVat, feeVat, totalFeeIncVat,
+          totalDiscount, paid, brokerFee, pgFee, totalFeeExVat, feeVat, totalFeeIncVat,
           cashSettlement, pretaxMargin, vatPayable, netMargin, marginRate, settlementRate
         };
       }
 
-      function findBepPrice(ingredient, packaging, brokerRate, pgRate, delivery, coupon, couponBase, taxMode) {
+      function findBepPrice(ingredient, packaging, brokerRate, pgRate, delivery, coupon, instantDiscount, adPerOrder, couponBase, taxMode) {
         let denom = 0;
         if (taxMode === "pretax") {
           denom = 1.0 - 1.1 * (brokerRate + pgRate);
@@ -443,39 +506,33 @@
           };
         }
 
-        let lo = Math.max(1, coupon);
+        let lo = Math.max(1, coupon + instantDiscount);
         let hi = 10000000;
-        if (calcMargin(hi, ingredient, packaging, brokerRate, pgRate, delivery, coupon, couponBase, taxMode).netMargin < 0) {
+        if (calcMargin(hi, ingredient, packaging, brokerRate, pgRate, delivery, coupon, instantDiscount, adPerOrder, couponBase, taxMode).netMargin < 0) {
           return { status: "overflow", bepPrice: null, reason: "탐색 상한(1,000만원)을 초과했습니다." };
         }
         while (lo < hi) {
           const mid = Math.floor((lo + hi) / 2);
-          const r = calcMargin(mid, ingredient, packaging, brokerRate, pgRate, delivery, coupon, couponBase, taxMode);
-          if (r.netMargin >= 0) {
-            hi = mid;
-          } else {
-            lo = mid + 1;
-          }
+          const r = calcMargin(mid, ingredient, packaging, brokerRate, pgRate, delivery, coupon, instantDiscount, adPerOrder, couponBase, taxMode);
+          if (r.netMargin >= 0) hi = mid;
+          else lo = mid + 1;
         }
         return { status: "ok", bepPrice: lo, reason: null };
       }
 
       function parseHashParams(hashStr) {
-        const cleaned = (hashStr || "").replace(/^#/, "");
-        return new URLSearchParams(cleaned);
+        return new URLSearchParams((hashStr || "").replace(/^#/, ""));
       }
 
       const searchParams = new URLSearchParams(window.location.search || "");
       const CALC_START_KEY = "dh_dm_calc_start_sent";
       let calcStartSent = false;
-      try {
-        if (sessionStorage.getItem(CALC_START_KEY) === "1") calcStartSent = true;
-      } catch (e) {}
+      try { if (sessionStorage.getItem(CALC_START_KEY) === "1") calcStartSent = true; } catch (e) {}
 
       const utmMeta = {
         utm_source: searchParams.get("utm_source") || "direct",
         utm_medium: searchParams.get("utm_medium") || "none",
-        utm_campaign: searchParams.get("utm_campaign") || "delivery_v1_2_1"
+        utm_campaign: searchParams.get("utm_campaign") || "delivery_v1_3"
       };
       const isBot = () => Boolean(navigator.webdriver) || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent || "");
 
@@ -537,18 +594,11 @@
         couponBase: "list_price",
         taxMode: "general",
         costExcludedNotice: false,
-        ctaTier: "normal"
+        ctaTier: "normal",
+        activeRatio: null
       };
 
       const $ = (id) => document.getElementById(id);
-      const fmtWon = (v) => {
-        const n = Math.round(v);
-        return (n === 0 ? 0 : n).toLocaleString("ko-KR") + "원";
-      };
-      const normRate = (v) => {
-        const n = Number(v.toFixed(1));
-        return (n === 0 ? 0 : n).toFixed(1);
-      };
       let calcDebounce = null;
 
       function showToast(msg) {
@@ -569,6 +619,12 @@
         });
       }
 
+      function syncRatioButtons() {
+        document.querySelectorAll(".ratio-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.ratio) === state.activeRatio);
+        });
+      }
+
       function syncSegButtons() {
         document.querySelectorAll("#couponBaseGroup .seg-btn").forEach((x) => {
           x.classList.toggle("active", x.dataset.val === state.couponBase);
@@ -576,6 +632,22 @@
         document.querySelectorAll("#taxModeGroup .seg-btn").forEach((x) => {
           x.classList.toggle("active", x.dataset.val === state.taxMode);
         });
+      }
+
+      function getInputs() {
+        return {
+          price: Math.max(0, Number($("price").value) || 0),
+          ingredient: Math.max(0, Number($("ingredient").value) || 0),
+          packaging: Math.max(0, Number($("packaging").value) || 0),
+          coupon: Math.max(0, Number($("coupon").value) || 0),
+          instantDiscount: Math.max(0, Number($("instantDiscount").value) || 0),
+          adPerOrder: Math.max(0, Number($("adPerOrder").value) || 0),
+          adMonthly: Math.max(0, Number($("adMonthly").value) || 0),
+          brokerRate: Math.max(0, Number($("brokerRate").value) || 0) / 100.0,
+          pgRate: Math.max(0, Number($("pgRate").value) || 0) / 100.0,
+          delivery: Math.max(0, Number($("deliveryFee").value) || 0),
+          fixedMonthly: Math.max(0, Number($("fixedMonthly").value) || 0)
+        };
       }
 
       function saveLocal() {
@@ -591,6 +663,9 @@
             ingredient: inp.ingredient,
             packaging: inp.packaging,
             coupon: inp.coupon,
+            instantDiscount: inp.instantDiscount,
+            adPerOrder: inp.adPerOrder,
+            adMonthly: inp.adMonthly,
             brokerRate: Number($("brokerRate").value) || 0,
             pgRate: Number($("pgRate").value) || 0,
             delivery: inp.delivery,
@@ -617,6 +692,9 @@
           if (d.ingredient != null) $("ingredient").value = d.ingredient;
           if (d.packaging != null) $("packaging").value = d.packaging;
           if (d.coupon != null) $("coupon").value = d.coupon;
+          if (d.instantDiscount != null) $("instantDiscount").value = d.instantDiscount;
+          if (d.adPerOrder != null) $("adPerOrder").value = d.adPerOrder;
+          if (d.adMonthly != null) $("adMonthly").value = d.adMonthly;
           if (d.brokerRate != null) $("brokerRate").value = d.brokerRate;
           if (d.pgRate != null) $("pgRate").value = d.pgRate;
           if (d.delivery != null) $("deliveryFee").value = d.delivery;
@@ -629,7 +707,7 @@
 
       function applyHashParams() {
         const p = parseHashParams(window.location.hash);
-        const hasAnyParam = ["pr", "pl", "price", "ing", "pkg", "cp", "br", "pg", "dlv", "cb", "tx"].some((k) => p.has(k));
+        const hasAnyParam = ["pr", "pl", "price", "ing", "pkg", "cp", "idc", "ado", "adm", "br", "pg", "dlv", "cb", "tx"].some((k) => p.has(k));
         if (!hasAnyParam) return false;
 
         if (p.has("pr")) {
@@ -670,6 +748,9 @@
         if (p.has("ing")) $("ingredient").value = Math.max(0, Number(p.get("ing")) || 0);
         if (p.has("pkg")) $("packaging").value = Math.max(0, Number(p.get("pkg")) || 0);
         if (p.has("cp")) $("coupon").value = Math.max(0, Number(p.get("cp")) || 0);
+        if (p.has("idc")) $("instantDiscount").value = Math.max(0, Number(p.get("idc")) || 0);
+        if (p.has("ado")) $("adPerOrder").value = Math.max(0, Number(p.get("ado")) || 0);
+        if (p.has("adm")) $("adMonthly").value = Math.max(0, Number(p.get("adm")) || 0);
         if (p.has("br")) $("brokerRate").value = Math.max(0, Number(p.get("br")) || 0);
         if (p.has("pg")) $("pgRate").value = Math.max(0, Number(p.get("pg")) || 0);
         if (p.has("dlv")) $("deliveryFee").value = Math.max(0, Number(p.get("dlv")) || 0);
@@ -691,13 +772,36 @@
             state.presetId = p.id;
             state.presetName = p.name;
             state.costExcludedNotice = false;
+            state.activeRatio = null;
             $("price").value = p.price;
             $("ingredient").value = p.ingredient;
             $("packaging").value = p.packaging;
             syncPresetButtons();
+            syncRatioButtons();
             render();
           });
           grid.appendChild(btn);
+        });
+
+        document.querySelectorAll(".ratio-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            fireCalcStart("cost_ratio_btn");
+            const ratio = Number(btn.dataset.ratio);
+            const price = Math.max(0, Number($("price").value) || 0);
+            if (price <= 0) {
+              showToast("먼저 메뉴 판매가를 입력해 주세요.");
+              return;
+            }
+            $("ingredient").value = Math.round((price * ratio) / 100);
+            state.activeRatio = ratio;
+            state.presetId = "custom";
+            state.presetName = "직접 입력 메뉴";
+            state.costExcludedNotice = false;
+            syncPresetButtons();
+            syncRatioButtons();
+            render();
+            showToast("원가율 " + ratio + "% (" + fmtWon($("ingredient").value) + ") 적용 완료");
+          });
         });
 
         const sel = $("platformSelect");
@@ -737,14 +841,20 @@
           });
         });
 
-        ["price", "ingredient", "packaging", "coupon", "brokerRate", "pgRate", "deliveryFee", "fixedMonthly"].forEach((id) => {
+        ["price", "ingredient", "packaging", "coupon", "instantDiscount", "adPerOrder", "adMonthly", "brokerRate", "pgRate", "deliveryFee", "fixedMonthly"].forEach((id) => {
           $(id).addEventListener("input", () => {
             fireCalcStart("input_" + id);
             if (id === "ingredient" || id === "packaging") {
               state.presetId = "custom";
               state.presetName = "직접 입력 메뉴";
               state.costExcludedNotice = false;
+              if (id === "ingredient") state.activeRatio = null;
               syncPresetButtons();
+              syncRatioButtons();
+            }
+            if (id === "price" && state.activeRatio !== null) {
+              const p = Math.max(0, Number($("price").value) || 0);
+              $("ingredient").value = Math.round((p * state.activeRatio) / 100);
             }
             render();
           });
@@ -763,16 +873,22 @@
           state.platformId = "baemin_t1";
           state.couponBase = "list_price";
           state.taxMode = "general";
+          state.activeRatio = null;
           $("platformSelect").value = "baemin_t1";
           $("price").value = def.price;
           $("ingredient").value = def.ingredient;
           $("packaging").value = def.packaging;
           $("coupon").value = 0;
+          $("instantDiscount").value = 0;
+          $("adPerOrder").value = 0;
+          $("adMonthly").value = 0;
           $("brokerRate").value = 7.8;
           $("pgRate").value = 3.0;
           $("deliveryFee").value = 2900;
           $("fixedMonthly").value = 0;
+          $("hideCostOnCard").checked = true;
           syncPresetButtons();
+          syncRatioButtons();
           syncSegButtons();
           render(true);
           showToast("입력값이 기본값으로 초기화되었습니다.");
@@ -788,45 +904,39 @@
         const loadedFromHash = applyHashParams();
         if (!loadedFromHash) loadLocal();
         syncPresetButtons();
+        syncRatioButtons();
         syncSegButtons();
         syncSensitiveWarn();
         render(true);
       }
 
-      function getInputs() {
-        return {
-          price: Math.max(0, Number($("price").value) || 0),
-          ingredient: Math.max(0, Number($("ingredient").value) || 0),
-          packaging: Math.max(0, Number($("packaging").value) || 0),
-          coupon: Math.max(0, Number($("coupon").value) || 0),
-          brokerRate: Math.max(0, Number($("brokerRate").value) || 0) / 100.0,
-          pgRate: Math.max(0, Number($("pgRate").value) || 0) / 100.0,
-          delivery: Math.max(0, Number($("deliveryFee").value) || 0),
-          fixedMonthly: Math.max(0, Number($("fixedMonthly").value) || 0)
-        };
-      }
-
       function render(skipDebounce) {
         const inp = getInputs();
-        const r = calcMargin(inp.price, inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, state.couponBase, state.taxMode);
-        const bep = findBepPrice(inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, state.couponBase, state.taxMode);
+        const r = calcMargin(inp.price, inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
+        const bep = findBepPrice(inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
 
+        const costRatio = inp.price > 0 ? (inp.ingredient / inp.price) * 100 : 0;
+        $("costRatioHint").textContent = "원가율 " + fmtPct(costRatio);
         $("activeMenuBadge").textContent = state.presetName;
         $("cashSettlement").textContent = fmtWon(r.cashSettlement);
-        $("settlementRate").textContent = "정산율 " + normRate(r.settlementRate) + "% (판매가 기준)";
-        $("feeSummary").textContent = "수수료·배달비 합계(VAT 포함) -" + fmtWon(r.totalFeeIncVat);
+        $("settlementRate").textContent = "정산율 " + fmtPct(r.settlementRate) + " (판매가 기준)";
+        $("feeSummary").textContent = "수수료·배달비 합계(VAT 포함) " + (r.totalFeeIncVat > 0 ? "-" : "") + fmtWon(r.totalFeeIncVat);
 
         const taxNames = { general: "일반과세", simplified: "간이과세 1.5%", pretax: "세전" };
         $("tier2Title").textContent = "2단 · 세후 실질 공헌이익 (" + taxNames[state.taxMode] + ")";
         $("netMargin").textContent = fmtWon(r.netMargin);
-        $("marginRate").textContent = "공헌이익률 " + normRate(r.marginRate) + "% (판매가 기준)";
-        $("tier2Box").classList.toggle("negative", r.netMargin < 0);
+        $("marginRate").textContent = "공헌이익률 " + fmtPct(r.marginRate) + " (판매가 기준)";
+        $("tier2Box").classList.toggle("negative", Math.round(r.netMargin) < 0);
 
-        if (inp.fixedMonthly > 0 && r.netMargin > 0) {
-          const ordersNeeded = Math.ceil(inp.fixedMonthly / r.netMargin);
-          $("fixedRefText").textContent = "월 고정비(" + fmtWon(inp.fixedMonthly) + ") 회수 필요 주문: 월 약 " + ordersNeeded.toLocaleString("ko-KR") + "건 (고정비 별도 공헌이익 기준)";
+        const monthlyTotal = inp.fixedMonthly + inp.adMonthly;
+        if (monthlyTotal > 0 && r.netMargin > 0) {
+          const ordersNeeded = Math.ceil(monthlyTotal / r.netMargin);
+          $("fixedRefText").textContent =
+            "월 고정비(" + fmtWon(inp.fixedMonthly) + ") + 월 광고비(" + fmtWon(inp.adMonthly) + ") 회수 필요: 월 약 " + ordersNeeded.toLocaleString("ko-KR") + "건";
+        } else if (monthlyTotal > 0) {
+          $("fixedRefText").textContent = "현재 건당 공헌이익이 0원 이하라 월 고정비·월 광고비 회수가 어렵습니다.";
         } else {
-          $("fixedRefText").textContent = "고정비(임대료·인건비·공과금) 미포함 공헌이익 기준";
+          $("fixedRefText").textContent = "월 고정비·월 광고비 미포함 공헌이익 기준";
         }
 
         const missingEl = $("missingCostAlert");
@@ -848,36 +958,45 @@
         }
 
         $("bdPaid").textContent = fmtWon(r.paid);
-        $("bdFeeEx").textContent = "-" + fmtWon(r.totalFeeExVat);
-        $("bdFeeVat").textContent = "-" + fmtWon(r.feeVat);
-        $("bdCost").textContent = "-" + fmtWon(inp.ingredient + inp.packaging);
+        $("bdFeeEx").textContent = (r.totalFeeExVat > 0 ? "-" : "") + fmtWon(r.totalFeeExVat);
+        $("bdFeeVat").textContent = (r.feeVat > 0 ? "-" : "") + fmtWon(r.feeVat);
+        const varCost = inp.ingredient + inp.packaging;
+        $("bdCost").textContent = (varCost > 0 ? "-" : "") + fmtWon(varCost);
+        $("bdAdOrder").textContent = (inp.adPerOrder > 0 ? "-" : "") + fmtWon(inp.adPerOrder);
         $("bdTaxLabel").textContent = "예상 부가세 (" + taxNames[state.taxMode] + ")";
-        $("bdTax").textContent = "-" + fmtWon(r.vatPayable);
+        $("bdTax").textContent = (r.vatPayable > 0 ? "-" : "") + fmtWon(r.vatPayable);
 
         if (state.taxMode === "general") {
-          $("taxFootnote").textContent = "일반과세자는 의제매입세액 미반영 및 납부 부가세 0원 하한(환급 미반영) 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 고정비는 별도입니다.";
+          $("taxFootnote").textContent = "일반과세자는 의제매입세액 미반영 및 납부 부가세 0원 하한(환급 미반영) 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 월 고정비·월 광고비는 별도입니다.";
         } else if (state.taxMode === "simplified") {
-          $("taxFootnote").textContent = "간이과세자는 음식점업 실효 부가세율(1.5%) 및 매입세액 0.5% 미반영 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 고정비는 별도입니다.";
+          $("taxFootnote").textContent = "간이과세자는 음식점업 실효 부가세율(1.5%) 및 매입세액 0.5% 미반영 보수적 추정치입니다. 기준일 2026.12 · 참고용 추정치이며 월 고정비·월 광고비는 별도입니다.";
         } else {
           $("taxFootnote").textContent = "세전(부가세 미반영) 단순 공헌이익입니다. 기준일 2026.12 · 참고용 추정치이며 일반/간이과세 탭으로 세후 마진을 함께 확인하세요.";
         }
 
         const tbody = $("compareBody");
-        tbody.innerHTML = "";
+        tbody.textContent = "";
         PLATFORMS.forEach((pl) => {
-          const cr = calcMargin(inp.price, inp.ingredient, inp.packaging, pl.broker / 100, inp.pgRate, pl.delivery, inp.coupon, state.couponBase, state.taxMode);
-          const cb = findBepPrice(inp.ingredient, inp.packaging, pl.broker / 100, inp.pgRate, pl.delivery, inp.coupon, state.couponBase, state.taxMode);
+          const cr = calcMargin(inp.price, inp.ingredient, inp.packaging, pl.broker / 100, inp.pgRate, pl.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
+          const cb = findBepPrice(inp.ingredient, inp.packaging, pl.broker / 100, inp.pgRate, pl.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
           const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${pl.label.split("(")[0].trim()} (${pl.broker}%)</td>
-            <td>${fmtWon(cr.cashSettlement)}</td>
-            <td style="color:${cr.netMargin < 0 ? '#b91c1c' : '#047857'}">${fmtWon(cr.netMargin)} (${normRate(cr.marginRate)}%)</td>
-            <td>${cb.status === "ok" ? fmtWon(cb.bepPrice) : "불가"}</td>
-          `;
+          const tdName = document.createElement("td");
+          tdName.textContent = pl.label.split("(")[0].trim() + " (" + pl.broker + "%)";
+          const tdSettle = document.createElement("td");
+          tdSettle.textContent = fmtWon(cr.cashSettlement);
+          const tdNet = document.createElement("td");
+          tdNet.style.color = Math.round(cr.netMargin) < 0 ? "#b91c1c" : "#047857";
+          tdNet.textContent = fmtWon(cr.netMargin) + " (" + fmtPct(cr.marginRate) + ")";
+          const tdBep = document.createElement("td");
+          tdBep.textContent = cb.status === "ok" ? fmtWon(cb.bepPrice) : "불가";
+          tr.appendChild(tdName);
+          tr.appendChild(tdSettle);
+          tr.appendChild(tdNet);
+          tr.appendChild(tdBep);
           tbody.appendChild(tr);
         });
 
-        // Contextual CTA branching strictly on displayed margin rate (rounded to 1 decimal place)
+        // Contextual CTA branching strictly on normalized 1-decimal displayed margin rate
         const ctaCard = $("ctaCard");
         const ctaHeadline = $("ctaHeadline");
         const ctaBody = $("ctaBody");
@@ -888,7 +1007,7 @@
           ctaCard.style.display = "none";
           ctaCard.dataset.ctaTier = "none";
         } else {
-          const displayedMarginRate = Number(normRate(r.marginRate));
+          const displayedMarginRate = numPct(r.marginRate);
           let tier = "normal";
           if (displayedMarginRate < 0) tier = "deficit";
           else if (displayedMarginRate < 15) tier = "low";
@@ -925,6 +1044,7 @@
         params.set("pl", state.platformId);
         params.set("price", inp.price);
         params.set("cp", inp.coupon);
+        params.set("idc", inp.instantDiscount);
         params.set("cb", state.couponBase);
         params.set("br", $("brokerRate").value);
         params.set("pg", $("pgRate").value);
@@ -933,9 +1053,10 @@
         if (!exclude) {
           params.set("ing", inp.ingredient);
           params.set("pkg", inp.packaging);
+          params.set("ado", inp.adPerOrder);
+          params.set("adm", inp.adMonthly);
         }
-        const base = window.location.href.split("#")[0];
-        return base + "#" + params.toString();
+        return window.location.href.split("#")[0] + "#" + params.toString();
       }
 
       function copyShareUrl() {
@@ -943,7 +1064,7 @@
         const shareUrl = buildShareUrl();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareUrl).then(() => {
-            showToast(exclude ? "민감 원가 제외 해시(#) URL이 복사되었습니다." : "원가 포함 해시(#) URL이 복사되었습니다.");
+            showToast(exclude ? "민감 원가·광고비 제외 URL이 복사되었습니다." : "원가·광고비 포함 URL이 복사되었습니다.");
           }).catch(() => showToast("URL 생성 완료 (브라우저 복사 권한 확인 필요)"));
         } else {
           showToast("URL 생성 완료: " + shareUrl.slice(0, 48) + "...");
@@ -952,20 +1073,18 @@
 
       function drawRoundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
-        if (typeof ctx.roundRect === "function") {
-          ctx.roundRect(x, y, w, h, r);
-        } else {
-          ctx.rect(x, y, w, h);
-        }
+        if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, r);
+        else ctx.rect(x, y, w, h);
       }
 
       function renderResultCanvas() {
         const inp = getInputs();
-        const r = calcMargin(inp.price, inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, state.couponBase, state.taxMode);
-        const bep = findBepPrice(inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, state.couponBase, state.taxMode);
+        const r = calcMargin(inp.price, inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
+        const bep = findBepPrice(inp.ingredient, inp.packaging, inp.brokerRate, inp.pgRate, inp.delivery, inp.coupon, inp.instantDiscount, inp.adPerOrder, state.couponBase, state.taxMode);
         const hideCost = $("hideCostOnCard").checked;
         const taxNames = { general: "일반과세(보수적)", simplified: "간이과세(1.5%)", pretax: "세전" };
         const plObj = PLATFORMS.find((x) => x.id === state.platformId);
+        const dispRate = numPct(r.marginRate);
 
         const canvas = $("cardCanvas");
         const ctx = canvas.getContext("2d");
@@ -978,35 +1097,49 @@
 
         ctx.fillStyle = "#0f62fe";
         ctx.font = "bold 28px sans-serif";
-        ctx.fillText("1인 가게 배달 마진 진단표 (2026.12 기준)", 120, 148);
+        ctx.fillText("1인 가게 배달 마진 진단표 v1.3 (카톡 공유용)", 120, 146);
 
         ctx.fillStyle = "#111827";
         ctx.font = "bold 46px sans-serif";
-        ctx.fillText(state.presetName + " (" + fmtWon(inp.price) + ")", 120, 218);
+        ctx.fillText(state.presetName + " (" + fmtWon(inp.price) + ")", 120, 214);
 
         ctx.fillStyle = "#52606d";
-        ctx.font = "600 26px sans-serif";
+        ctx.font = "600 25px sans-serif";
         const plText = (plObj ? plObj.label.split("(")[0].trim() : "직접 입력") + " · 중개 " + $("brokerRate").value + "% · 배달비 " + fmtWon(inp.delivery) + " · " + taxNames[state.taxMode];
-        ctx.fillText(plText, 120, 266);
+        ctx.fillText(plText, 120, 262);
 
         ctx.fillStyle = "#f1f5f9";
-        drawRoundRect(ctx, 120, 315, 840, 155, 22);
+        drawRoundRect(ctx, 120, 310, 840, 155, 22);
         ctx.fill();
         ctx.fillStyle = "#475569";
         ctx.font = "bold 26px sans-serif";
-        ctx.fillText("1단 · 앱 입금 현금 정산액 (수수료·배달비 VAT 10% 차감)", 156, 368);
+        ctx.fillText("1단 · 앱 입금 현금 정산액 (수수료·배달비 VAT 10% 차감)", 156, 364);
         ctx.fillStyle = "#0f172a";
         ctx.font = "bold 54px sans-serif";
-        ctx.fillText(fmtWon(r.cashSettlement) + "  (" + normRate(r.settlementRate) + "%)", 156, 438);
+        ctx.fillText(fmtWon(r.cashSettlement) + "  (" + fmtPct(r.settlementRate) + ")", 156, 434);
 
-        ctx.fillStyle = r.netMargin >= 0 ? "#ecfdf5" : "#fef2f2";
-        drawRoundRect(ctx, 120, 498, 840, 170, 22);
-        ctx.fill();
-        ctx.fillStyle = r.netMargin >= 0 ? "#065f46" : "#991b1b";
-        ctx.font = "bold 26px sans-serif";
-        ctx.fillText("2단 · 세후 실질 공헌이익 (" + taxNames[state.taxMode] + ")", 156, 552);
-        ctx.font = "bold 62px sans-serif";
-        ctx.fillText(fmtWon(r.netMargin) + "  (" + normRate(r.marginRate) + "%)", 156, 628);
+        if (hideCost) {
+          const isHealthy = dispRate >= 15;
+          const isDeficit = dispRate < 0;
+          ctx.fillStyle = isDeficit ? "#fef2f2" : (isHealthy ? "#ecfdf5" : "#fff7ed");
+          drawRoundRect(ctx, 120, 494, 840, 174, 22);
+          ctx.fill();
+          ctx.fillStyle = isDeficit ? "#991b1b" : (isHealthy ? "#065f46" : "#9a3412");
+          ctx.font = "bold 26px sans-serif";
+          ctx.fillText("2단 · 수익성 상태 요약 (원가·세부 마진 숨김 ON)", 156, 548);
+          ctx.font = "bold 52px sans-serif";
+          const statusMsg = isDeficit ? "적자 주의 (점검 필요)" : (isHealthy ? "정상 마진 구간 (15% 이상)" : "저마진 구간 (0~14.9%)");
+          ctx.fillText(statusMsg, 156, 624);
+        } else {
+          ctx.fillStyle = Math.round(r.netMargin) >= 0 ? "#ecfdf5" : "#fef2f2";
+          drawRoundRect(ctx, 120, 494, 840, 174, 22);
+          ctx.fill();
+          ctx.fillStyle = Math.round(r.netMargin) >= 0 ? "#065f46" : "#991b1b";
+          ctx.font = "bold 26px sans-serif";
+          ctx.fillText("2단 · 세후 실질 공헌이익 (" + taxNames[state.taxMode] + ")", 156, 548);
+          ctx.font = "bold 60px sans-serif";
+          ctx.fillText(fmtWon(r.netMargin) + "  (" + fmtPct(r.marginRate) + ")", 156, 624);
+        }
 
         ctx.fillStyle = "#111827";
         drawRoundRect(ctx, 120, 696, 840, 100, 18);
@@ -1021,11 +1154,11 @@
         ctx.textAlign = "left";
 
         ctx.fillStyle = "#52606d";
-        ctx.font = "600 23px sans-serif";
+        ctx.font = "600 22px sans-serif";
         if (hideCost) {
-          ctx.fillText("※ 개별 재료비·포장비 숨김 · 고정비(임대료·인건비) 별도 · 참고용 추정치", 120, 854);
+          ctx.fillText("※ 원가·포장비·광고비·세부 마진 금액 숨김 적용됨 · 참고용 추정치", 120, 854);
         } else {
-          ctx.fillText("재료비 " + fmtWon(inp.ingredient) + " + 포장비 " + fmtWon(inp.packaging) + " 반영 · 고정비 별도 · 참고용 추정치", 120, 854);
+          ctx.fillText("재료비 " + fmtWon(inp.ingredient) + " + 포장 " + fmtWon(inp.packaging) + " + 건당광고 " + fmtWon(inp.adPerOrder) + " · 월고정비 별도", 120, 854);
         }
 
         ctx.fillStyle = "#0f62fe";
@@ -1044,23 +1177,25 @@
         if (mode === "copy" && navigator.clipboard && window.ClipboardItem) {
           canvas.toBlob((blob) => {
             if (!blob) {
-              showToast("클립보드 복사 실패 — PNG 저장을 이용해 주세요.");
+              showToast("클립보드 복사 실패 — 이미지 저장을 이용해 주세요.");
               return;
             }
             navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })])
-              .then(() => showToast("결과 1장 카드가 클립보드에 복사되었습니다."))
-              .catch(() => showToast("클립보드 복사 미지원 환경 — PNG 저장을 이용해 주세요."));
+              .then(() => showToast("카톡 공유 이미지가 클립보드에 복사되었습니다."))
+              .catch(() => showToast("클립보드 복사 미지원 환경 — 이미지 저장을 이용해 주세요."));
           }, "image/png");
           return;
         }
-        const link = document.createElement("a");
-        link.download = "doublehoo-delivery-margin-card.png";
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("결과 1장 카드(PNG)가 저장되었습니다.");
+        const a = document.createElement("a");
+        a.download = "delivery-margin-v1.3-" + (state.presetId || "custom") + ".png";
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("카톡 공유용 1장 결과 이미지가 저장되었습니다.");
       }
 
-      document.addEventListener("DOMContentLoaded", initUI);
+      initUI();
     })();
   </script>
 </body>
