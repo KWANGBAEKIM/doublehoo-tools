@@ -1,8 +1,10 @@
 # 더블후 툴즈 (doublehoo-tools)
 
 사업자·생활 도구를 한곳에 모은 무료 웹 계산기 허브입니다.
-서버·DB·로그인·외부 CDN 없이 정적 파일만으로 동작하며, 입력값은 방문자 브라우저의
-`localStorage`에만 저장되고 어디로도 전송되지 않습니다.
+서버·DB·로그인 없이 정적 파일만으로 동작하며, 계산기 입력값은 방문자 브라우저의
+`localStorage`에만 저장되고 어디로도 전송되지 않습니다. 페이지 이용 통계만
+Google Analytics 4(`G-MB9FM0SHN8`, 배달 마진기)로 수집하며, 광고 기능·Google 신호는
+비활성화되어 있습니다.
 
 ## 배포된 툴
 
@@ -25,6 +27,13 @@ heating-cashback/calc.js       캐시백 계산 로직 (ES module, 브라우저�
 ```
 
 빌드 단계가 없습니다. 파일을 그대로 올리면 GitHub Pages가 서빙합니다.
+
+## 측정 (GA4)
+
+- 배달 마진기(`/delivery-margin/`)에만 GA4 측정 ID `G-MB9FM0SHN8`(속성 `doublehoo-tools`)이 연결되어 있습니다.
+- `gtag('config')`에서 `allow_google_signals: false`, `allow_ad_personalization_signals: false`로 광고 기능·Google 신호를 비활성화합니다.
+- 이벤트: `page_view`(GA4 자동 수집) · `calc_start`(첫 입력·프리셋·구간 선택 시 세션당 1회) · `calc_complete`(입력 후 1.5초 디바운스 결과 도출) · `cta_click_littly` / `cta_click_kmong`
+- 판매가·재료비 등 입력값은 이벤트 파라미터로 전송하지 않습니다(프리셋·플랫폼·과세유형 ID만 전송).
 
 ## 계산 근거 (난방비 캐시백, 2026-12-17 확인)
 
