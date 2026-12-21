@@ -31,7 +31,7 @@ heating-cashback/calc.js       캐시백 계산 로직 (ES module, 브라우저�
 ## 측정 (GA4)
 
 - 배달 마진기(`/delivery-margin/`)에만 GA4 측정 ID `G-MB9FM0SHN8`(속성 `doublehoo-tools`)이 연결되어 있습니다.
-- `gtag('set')`·`gtag('config')`에서 `allow_google_signals: false`, `allow_ad_personalization_signals: false`로 광고 기능·Google 신호·광고 개인화를 비활성화합니다(수집 요청에서 `ngs=1`·`npa=1` 확인).
+- `gtag('set')`·`gtag('config')`에서 `allow_google_signals: false`, `allow_ad_personalization_signals: false`로 광고 기능·Google 신호·광고 개인화를 비활성화합니다(이벤트 수집 요청에서 `ngs=1`·`npa=1` 확인).
 - 이벤트: `page_view`(GA4 자동 수집) · `calc_start`(첫 입력·프리셋·구간 선택 시 세션당 1회) · `calc_complete`(입력 후 1.5초 디바운스 결과 도출) · `cta_click_littly` / `cta_click_kmong`
 - 판매가·재료비 등 입력값은 이벤트 파라미터로 전송하지 않습니다(프리셋·플랫폼·과세유형 ID만 전송).
 
