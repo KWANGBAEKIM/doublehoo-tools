@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="자정의 폐교동 — 실사 1인칭 공포 탈출 웹 게임. 전 8구역 · 공포 영상 8컷 · CC0 효과음 4종 · 브라우저에서 바로 플레이.">
+<meta property="og:title" content="자정의 폐교동">
+<meta property="og:description" content="자정, 폐교에 갇혔다. 손전등 하나로 8개 구역을 탈출하라. (실사 공포 탈출 웹 v1.1)">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2304060a'/%3E%3Ccircle cx='32' cy='30' r='14' fill='%23d9d4c2'/%3E%3Ccircle cx='25' cy='28' r='4' fill='%2304060a'/%3E%3Ccircle cx='39' cy='28' r='4' fill='%2304060a'/%3E%3Cpath d='M22 50h20' stroke='%23b3262a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>자정의 폐교동 — 실사 공포 탈출 (웹 v1.1)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" aria-label="자정의 폐교동 게임 화면">
+
+    <!-- ============ 캔버스 + 필름 FX ============ -->
+    <div id="sceneWrap">
+      <canvas id="scene"></canvas>
+      <div id="fx-grain" class="fx"></div>
+      <div id="fx-scan" class="fx"></div>
+      <div id="fx-vignette" class="fx"></div>
+      <div id="fx-flash" class="fx"></div>
+    </div>
+
+    <!-- ============ 인게임 HUD ============ -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div id="hudStage" class="hud-stage">제1구역 · 폐교</div>
+          <div id="hudLoc" class="hud-loc">폐교 3층 복도</div>
+        </div>
+        <div class="hud-right">
+          <div id="battery" class="battery" title="손전등 배터리">
+            <span id="batteryFill"></span>
+          </div>
+          <button id="btnSoundHud" class="icon-btn" aria-label="사운드 켜기/끄기">🔊</button>
+          <button id="btnPause" class="icon-btn" aria-label="일시정지">❚❚</button>
+        </div>
+      </div>
+      <div id="hudObjective" class="hud-obj"></div>
+      <div id="hudClues" class="hud-clues"></div>
+
+      <!-- 미니게임 HUD (타입별로 innerHTML 생성) -->
+      <div id="minigame" class="minigame hidden"></div>
+
+      <div id="prompt" class="prompt"></div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- ============ 자막 ============ -->
+    <div id="subtitle" class="subtitle hidden">
+      <div id="subtitleText" class="subtitle-text"></div>
+      <div class="subtitle-hint">탭하여 계속 ▸</div>
+    </div>
+
+    <!-- ============ 단서 카드 ============ -->
+    <div id="propcard" class="overlay hidden">
+      <div class="prop-box">
+        <div class="prop-kicker">단서 획득</div>
+        <canvas id="propCanvas" width="270" height="480"></canvas>
+        <div id="propName" class="prop-name"></div>
+        <div id="propDesc" class="prop-desc"></div>
+        <div class="prop-hint">탭하여 닫기</div>
+      </div>
+    </div>
+
+    <!-- ============ 스테이지 인트로 ============ -->
+    <div id="introOverlay" class="overlay hidden">
+      <div id="introMedia"></div>
+      <div class="intro-shade"></div>
+      <div class="intro-card">
+        <div id="introKicker" class="intro-kicker">제1구역</div>
+        <h2 id="introTitle" class="intro-title">폐교</h2>
+        <div id="introSub" class="intro-sub">자정의 폐교 3층 복도</div>
+        <div class="intro-hint">탭하면 건너뛰기 ▸</div>
+      </div>
+    </div>
+
+    <!-- ============ 확장 구역(5~8) 예고 미리보기 ============ -->
+    <div id="previewOverlay" class="overlay hidden">
+      <div class="preview-box">
+        <div class="preview-kicker">확장 슬롯 · 개발 예정</div>
+        <canvas id="previewCanvas" width="360" height="640"></canvas>
+        <div id="previewTitle" class="preview-title"></div>
+        <div id="previewTeaser" class="preview-teaser"></div>
+        <div id="previewAssets" class="preview-assets"></div>
+        <div class="prop-hint">탭하여 닫기</div>
+      </div>
+    </div>
+
+    <!-- ============ 타이틀 화면 ============ -->
+    <div id="titleScreen" class="overlay">
+      <div class="title-shade"></div>
+      <div class="title-inner">
+        <div class="title-kicker">웹 풀버전 v1.1 · 전 8구역 실사 공포 탈출 · 영상 8컷</div>
+        <h1 class="title-main glitch" data-text="자정의 폐교동">자정의 폐교동</h1>
+        <div class="title-sub">자정, 폐교에 갇혔다. 손전등 하나로 8개 구역을 탈출하라.</div>
+        <div class="title-ctrl">화면을 누른 곳에 손전등 · 탭 = 조사 · 길게 누르기 = 확대</div>
+
+        <div class="title-actions">
+          <button id="btnContinue" class="btn btn-primary hidden">▶ 이어하기</button>
+          <button id="btnNew" class="btn btn-primary">▶ 새로 시작</button>
+          <button id="btnErase" class="btn btn-ghost hidden">저장 기록 삭제</button>
+        </div>
+        <div id="saveInfo" class="save-info hidden"></div>
+
+        <div class="settings">
+          <div class="setting-row">
+            <div class="setting-label">점프스케어 강도</div>
+            <div class="seg" id="segIntensity">
+              <button type="button" data-v="normal" class="seg-btn active">보통</button>
+              <button type="button" data-v="max" class="seg-btn">최대</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">엔딩 페이크 갑툭튀</div>
+            <div class="seg" id="segFake">
+              <button type="button" data-v="on" class="seg-btn active">ON</button>
+              <button type="button" data-v="off" class="seg-btn">OFF</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">사운드 <span class="rec">🔊 ON 권장 · 이어폰 권장</span></div>
+            <div class="seg" id="segSound">
+              <button type="button" data-v="on" class="seg-btn active">ON</button>
+              <button type="button" data-v="off" class="seg-btn">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="roadmap" class="roadmap"></div>
+        <div id="assetSummary" class="asset-summary">에셋 로딩 중…</div>
+        <div class="title-foot">피·고어 없음 · 초등 5학년 이상 권장 · 휴대폰 세로 화면 최적 · 외부 연결 0</div>
+      </div>
+    </div>
+
+    <!-- ============ 일시정지 ============ -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="pause-inner">
+        <div class="pause-kicker">PAUSED</div>
+        <h2 class="pause-title">일시정지</h2>
+        <div id="pauseInfo" class="pause-info"></div>
+        <div class="pause-actions">
+          <button id="btnResume" class="btn btn-primary">▶ 계속하기</button>
+          <button id="btnPauseTitle" class="btn">타이틀로 (진행 저장)</button>
+          <button id="btnPauseRestart" class="btn btn-ghost">이 구역 처음부터</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 게임 오버 ============ -->
+    <div id="gameoverScreen" class="overlay hidden">
+      <div class="go-inner">
+        <div class="go-kicker">GAME OVER</div>
+        <h2 class="go-title">잡혔다</h2>
+        <p id="goText" class="go-text"></p>
+        <div class="go-actions">
+          <button id="btnRetry" class="btn btn-primary">↻ 체크포인트에서 재도전</button>
+          <button id="btnGoTitle" class="btn btn-ghost">타이틀로 (진행 저장)</button>
+        </div>
+        <div id="goCheckpoint" class="go-check"></div>
+      </div>
+    </div>
+
+    <!-- ============ 엔딩 ============ -->
+    <div id="endingScreen" class="overlay hidden">
+      <div class="ending-inner">
+        <div class="ending-kicker">TRUE ENDING</div>
+        <h2 class="ending-title">탈출 성공</h2>
+        <div id="endingLines" class="ending-lines"></div>
+        <div id="endingRoadmap" class="ending-roadmap"></div>
+        <div class="ending-actions">
+          <button id="btnEndingRestart" class="btn">처음부터 다시</button>
+          <button id="btnEndingTitle" class="btn btn-ghost">타이틀로</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 외부 의존성 0 · 모든 경로 상대 경로(./assets/...) -->
+<script src="assets-manifest.js"></script>
+<script src="audio.js"></script>
+<script src="stages.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
