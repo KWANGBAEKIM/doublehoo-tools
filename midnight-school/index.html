@@ -2,194 +2,206 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#04060a">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050404">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="color-scheme" content="dark">
-<meta name="description" content="자정의 폐교동 — 실사 1인칭 공포 탈출 웹 게임. 전 8구역 · 공포 영상 8컷 · CC0 효과음 4종 · 브라우저에서 바로 플레이.">
-<meta property="og:title" content="자정의 폐교동">
-<meta property="og:description" content="자정, 폐교에 갇혔다. 손전등 하나로 8개 구역을 탈출하라. (실사 공포 탈출 웹 v1.1)">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2304060a'/%3E%3Ccircle cx='32' cy='30' r='14' fill='%23d9d4c2'/%3E%3Ccircle cx='25' cy='28' r='4' fill='%2304060a'/%3E%3Ccircle cx='39' cy='28' r='4' fill='%2304060a'/%3E%3Cpath d='M22 50h20' stroke='%23b3262a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>자정의 폐교동 — 실사 공포 탈출 (웹 v1.1)</title>
+<title>자정의 폐교동 v2.0 — DOORS</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="viewport">
-  <div id="rotateHint"><b>📱 세로 화면용 게임</b>휴대폰은 세로로 들면 화면이 꽉 차요. PC에서는 브라우저 창을 세로로 좁히면 크게 보입니다.</div>
-  <div id="stage" aria-label="자정의 폐교동 게임 화면">
+<div id="app">
+  <div id="stage" class="stage" data-screen="title">
 
-    <!-- ============ 캔버스 + 필름 FX ============ -->
-    <div id="sceneWrap">
-      <canvas id="scene"></canvas>
-      <div id="fx-grain" class="fx"></div>
-      <div id="fx-scan" class="fx"></div>
-      <div id="fx-vignette" class="fx"></div>
-      <div id="fx-flash" class="fx"></div>
-    </div>
+    <!-- ============ WORLD (1080x1920 비율 고정 → 사진 % 좌표 = 핫스팟 % 좌표) ============ -->
+    <div id="viewport" class="viewport">
+      <div id="world" class="world">
+        <div id="world-inner" class="world-inner">
+          <img id="bg-a" class="bg cur" alt="" draggable="false">
+          <img id="bg-b" class="bg alt" alt="" draggable="false">
 
-    <!-- ============ 인게임 HUD ============ -->
-    <div id="hud" class="hidden">
-      <div class="hud-top">
-        <div class="hud-left">
-          <div id="hudStage" class="hud-stage">제1구역 · 폐교</div>
-          <div id="hudLoc" class="hud-loc">폐교 3층 복도</div>
-        </div>
-        <div class="hud-right">
-          <div id="battery" class="battery" title="손전등 배터리">
-            <span id="batteryFill"></span>
-          </div>
-          <button id="btnSoundHud" class="icon-btn" aria-label="사운드 켜기/끄기">🔊</button>
-          <button id="btnPause" class="icon-btn" aria-label="일시정지">❚❚</button>
-        </div>
-      </div>
-      <div id="hudObjective" class="hud-obj"></div>
-      <div id="hudClues" class="hud-clues"></div>
-
-      <!-- 미니게임 HUD (타입별로 innerHTML 생성) -->
-      <div id="minigame" class="minigame hidden"></div>
-
-      <div id="prompt" class="prompt"></div>
-      <div id="toast" class="toast"></div>
-    </div>
-
-    <!-- ============ 자막 ============ -->
-    <div id="subtitle" class="subtitle hidden">
-      <div id="subtitleText" class="subtitle-text"></div>
-      <div class="subtitle-hint">탭하여 계속 ▸</div>
-    </div>
-
-    <!-- ============ 단서 카드 ============ -->
-    <div id="propcard" class="overlay hidden">
-      <div class="prop-box">
-        <div class="prop-kicker">단서 획득</div>
-        <canvas id="propCanvas" width="270" height="480"></canvas>
-        <div id="propName" class="prop-name"></div>
-        <div id="propDesc" class="prop-desc"></div>
-        <div class="prop-hint">탭하여 닫기</div>
-      </div>
-    </div>
-
-    <!-- ============ 스테이지 인트로 ============ -->
-    <div id="introOverlay" class="overlay hidden">
-      <div id="introMedia"></div>
-      <div class="intro-shade"></div>
-      <div class="intro-card">
-        <div id="introKicker" class="intro-kicker">제1구역</div>
-        <h2 id="introTitle" class="intro-title">폐교</h2>
-        <div id="introSub" class="intro-sub">자정의 폐교 3층 복도</div>
-        <div class="intro-hint">탭하면 건너뛰기 ▸</div>
-      </div>
-    </div>
-
-    <!-- ============ 확장 구역(5~8) 예고 미리보기 ============ -->
-    <div id="previewOverlay" class="overlay hidden">
-      <div class="preview-box">
-        <div class="preview-kicker">확장 슬롯 · 개발 예정</div>
-        <canvas id="previewCanvas" width="360" height="640"></canvas>
-        <div id="previewTitle" class="preview-title"></div>
-        <div id="previewTeaser" class="preview-teaser"></div>
-        <div id="previewAssets" class="preview-assets"></div>
-        <div class="prop-hint">탭하여 닫기</div>
-      </div>
-    </div>
-
-    <!-- ============ 타이틀 화면 ============ -->
-    <div id="titleScreen" class="overlay">
-      <div class="title-shade"></div>
-      <div class="title-inner">
-        <div class="title-kicker">웹 풀버전 v1.1 · 전 8구역 실사 공포 탈출 · 영상 8컷</div>
-        <h1 class="title-main glitch" data-text="자정의 폐교동">자정의 폐교동</h1>
-        <div class="title-sub">자정, 폐교에 갇혔다. 손전등 하나로 8개 구역을 탈출하라.</div>
-        <div class="title-ctrl">화면을 누른 곳에 손전등 · 탭 = 조사 · 길게 누르기 = 확대</div>
-
-        <div class="title-actions">
-          <button id="btnContinue" class="btn btn-primary hidden">▶ 이어하기</button>
-          <button id="btnNew" class="btn btn-primary">▶ 새로 시작</button>
-          <button id="btnErase" class="btn btn-ghost hidden">저장 기록 삭제</button>
-        </div>
-        <div id="saveInfo" class="save-info hidden"></div>
-
-        <div class="settings">
-          <div class="setting-row">
-            <div class="setting-label">점프스케어 강도</div>
-            <div class="seg" id="segIntensity">
-              <button type="button" data-v="normal" class="seg-btn active">보통</button>
-              <button type="button" data-v="max" class="seg-btn">최대</button>
+          <!-- 문 (portal + 문짝 + 번호판) -->
+          <div id="door-rig" class="door-rig">
+            <div class="portal"><i class="portal-deep"></i></div>
+            <div class="leaf" id="door-leaf">
+              <i class="plank p1"></i><i class="plank p2"></i><i class="plank p3"></i>
+              <span class="plate" id="door-plate">001</span>
+              <span class="knob"></span>
+              <span class="crack"></span>
             </div>
+            <div class="door-frame"></div>
           </div>
-          <div class="setting-row">
-            <div class="setting-label">엔딩 페이크 갑툭튀</div>
-            <div class="seg" id="segFake">
-              <button type="button" data-v="on" class="seg-btn active">ON</button>
-              <button type="button" data-v="off" class="seg-btn">OFF</button>
-            </div>
-          </div>
-          <div class="setting-row">
-            <div class="setting-label">사운드 <span class="rec">🔊 ON 권장 · 이어폰 권장</span></div>
-            <div class="seg" id="segSound">
-              <button type="button" data-v="on" class="seg-btn active">ON</button>
-              <button type="button" data-v="off" class="seg-btn">OFF</button>
-            </div>
+
+          <!-- 엔티티 통과 연출 (사물함 틈으로 비침) -->
+          <img id="fx-rush-img" class="fx-rush-img" alt="" draggable="false">
+
+          <!-- 붉은 시선 (EYES) — 드롭인 슬롯 entity_eyes_cluster.webp 있으면 사용 -->
+          <div id="eyes-layer" class="eyes-layer"><div class="eyes-fit"><img id="eyes-art" class="eyes-art" alt="" draggable="false"></div></div>
+
+          <!-- 인터랙션 핫스팟 -->
+          <div id="hotspots" class="hotspots">
+            <button id="hs-hide" class="hotspot hs-hide" type="button" aria-label="숨기">
+              <span class="rim"></span><span class="badge">🗄</span>
+            </button>
+            <button id="hs-search" class="hotspot hs-search" type="button" aria-label="뒤지기">
+              <span class="rim"></span><span class="badge">🔍</span>
+            </button>
+            <button id="hs-door" class="hotspot hs-door" type="button" aria-label="문 열기">
+              <span class="rim"></span><span class="badge">🚪</span>
+            </button>
           </div>
         </div>
-
-        <div id="roadmap" class="roadmap"></div>
-        <div id="assetSummary" class="asset-summary">에셋 로딩 중…</div>
-        <div class="title-foot">피·고어 없음 · 초등 5학년 이상 권장 · 휴대폰 세로 화면 최적 · 외부 연결 0</div>
+        <div class="tone" id="tone"></div>
+        <div class="dust" id="dust"></div>
       </div>
     </div>
 
-    <!-- ============ 일시정지 ============ -->
-    <div id="pauseOverlay" class="overlay hidden">
-      <div class="pause-inner">
-        <div class="pause-kicker">PAUSED</div>
-        <h2 class="pause-title">일시정지</h2>
-        <div id="pauseInfo" class="pause-info"></div>
-        <div class="pause-actions">
-          <button id="btnResume" class="btn btn-primary">▶ 계속하기</button>
-          <button id="btnPauseTitle" class="btn">타이틀로 (진행 저장)</button>
-          <button id="btnPauseRestart" class="btn btn-ghost">이 구역 처음부터</button>
-        </div>
+    <!-- 뒤돌아보기 (rearView) 레이어 -->
+    <div id="rear-layer" class="rear-layer" aria-hidden="true">
+      <img id="bg-rear" class="bg-rear" alt="" draggable="false">
+      <img id="rear-far" class="rear-far" alt="" draggable="false">
+      <div class="rear-vig"></div>
+      <div class="rear-turn-fx"></div>
+    </div>
+
+    <!-- 문 열기 전환 (door_closed_frame.webp — 상단 금속 번호판 프레임에 동적 방 번호) -->
+    <div id="door-scene" class="door-scene" aria-hidden="true">
+      <div id="ds-plane" class="ds-plane">
+        <img id="ds-img" class="ds-img" alt="" draggable="false">
+        <span id="ds-plate" class="ds-plate">001</span>
+      </div>
+      <div id="ds-void" class="ds-void"></div>
+    </div>
+
+    <!-- ============ FX 레이어 ============ -->
+    <div id="fx-vignette" class="fx fx-vignette"></div>
+    <div id="fx-grain" class="fx fx-grain"></div>
+    <div id="fx-flicker" class="fx fx-flicker"></div>
+    <div id="fx-red" class="fx fx-red"></div>
+    <div id="fx-dark" class="fx fx-dark"></div>
+    <div id="fx-flash" class="fx fx-flash"></div>
+    <div id="whisper-cue" class="fx whisper-cue"></div>
+
+    <!-- 사물함 안 시야 — locker_inside_pov.webp (루버 틈새 알파 투명 → 뒤의 복도·돌진 잔상이 실제로 비침) -->
+    <div id="hide-view" class="hide-view">
+      <img id="hide-art" class="hide-art" alt="" draggable="false">
+      <div class="hv-slat"></div>
+      <div class="hv-frame"></div>
+    </div>
+
+    <!-- SEEK — 세 개의 문 -->
+    <div id="seek-panel" class="seek-panel">
+      <div class="seek-head"><span class="seek-kicker">SEEK</span></div>
+      <div class="seek-timer"><i id="seek-timer-fill"></i></div>
+      <div class="seek-doors">
+        <button id="seek-0" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
+        <button id="seek-1" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
+        <button id="seek-2" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
       </div>
     </div>
 
-    <!-- ============ 게임 오버 ============ -->
-    <div id="gameoverScreen" class="overlay hidden">
-      <div class="go-inner">
-        <div class="go-kicker">GAME OVER</div>
-        <h2 class="go-title">잡혔다</h2>
-        <p id="goText" class="go-text"></p>
-        <div class="go-actions">
-          <button id="btnRetry" class="btn btn-primary">↻ 체크포인트에서 재도전</button>
-          <button id="btnGoTitle" class="btn btn-ghost">타이틀로 (진행 저장)</button>
-        </div>
-        <div id="goCheckpoint" class="go-check"></div>
-      </div>
+    <!-- SEEK — 질주(터치 러시) -->
+    <div id="chase-hud" class="chase-hud">
+      <div class="chase-label">SEEK</div>
+      <div class="chase-time"><i id="chase-time-fill"></i></div>
+      <div class="chase-pips" id="chase-pips"></div>
     </div>
+
+    <!-- ============ HUD ============ -->
+    <header id="hud" class="hud">
+      <div class="hud-left">
+        <div class="hud-door-line"><span class="hud-door-k">DOOR</span><span id="hud-door" class="hud-door-n">001</span><span class="hud-door-t">/ 030</span></div>
+        <div class="hud-zone-row"><span id="hud-zone" class="hud-zone">폐교</span><span id="hud-best" class="hud-best">BEST 001</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-chip" id="hud-coins-chip"><span class="hc-ico">🪙</span><span id="hud-coins">0</span></div>
+        <div class="hud-chip" id="hud-batt-chip"><span class="hc-ico">🔦</span><span class="hud-batt"><i id="hud-batt-fill"></i></span></div>
+        <button id="btn-sound" class="hud-icon-btn" type="button" aria-label="사운드">🔊</button>
+      </div>
+    </header>
+
+    <!-- 산소 게이지 (숨는 동안) -->
+    <div id="oxygen" class="oxygen"><span class="oxy-k">🫁</span><span class="oxy-bar"><i id="oxygen-fill"></i></span></div>
+
+    <!-- 첫 1~2방 미니 튜토 (아이콘 위주) -->
+    <div id="tutorial" class="tutorial"></div>
+
+    <!-- ============ 하단 액션 독 ============ -->
+    <nav id="dock" class="dock">
+      <button id="btn-light" class="dock-btn" type="button" aria-label="손전등"><span class="db-ico">🔦</span><span class="db-txt">손전등</span></button>
+      <button id="btn-look" class="dock-btn" type="button" aria-label="뒤돌아보기"><span class="db-ico">↺</span><span class="db-txt">뒤돌아보기</span></button>
+      <button id="btn-hide" class="dock-btn dock-main" type="button" aria-label="숨기"><span class="db-ico">🗄</span><span class="db-txt">숨기</span></button>
+      <button id="btn-go" class="dock-btn dock-main" type="button" aria-label="전진"><span class="db-ico">🚪</span><span class="db-txt">전진</span></button>
+    </nav>
+
+    <!-- 획득 토스트 -->
+    <div id="toast" class="toast"><img id="toast-img" alt=""><div class="toast-txt"><span id="toast-k"></span><span id="toast-v"></span></div></div>
+
+    <!-- ============ 0ms 갑툭튀 ============ -->
+    <div id="scare" class="scare" aria-hidden="true">
+      <img id="scare-img" class="scare-img" alt="" draggable="false">
+      <img id="scare-r" class="scare-chroma cr" alt="" draggable="false">
+      <img id="scare-c" class="scare-chroma cc" alt="" draggable="false">
+      <div class="scare-veil"></div>
+      <div class="scare-teeth"></div>
+    </div>
+
+    <!-- ============ 사망 원인 카드 ============ -->
+    <section id="death-card" class="death-card" aria-hidden="true">
+      <div class="dc-emoji" id="death-emoji">☠</div>
+      <h2 id="death-title" class="dc-title">RUSH에게 당했습니다</h2>
+      <p id="death-tip" class="dc-tip">불이 깜빡이면 바로 사물함에 숨으세요!</p>
+      <div class="dc-stats" id="death-stats">도달 DOOR 002 · BEST DOOR 002</div>
+      <div class="dc-btns">
+        <button id="btn-retry" class="btn btn-red" type="button">▶ 다시 도전</button>
+        <button id="btn-to-title" class="btn btn-ghost" type="button">타이틀로</button>
+      </div>
+    </section>
+
+    <!-- ============ 타이틀 ============ -->
+    <section id="title-screen" class="screen title-screen">
+      <div class="ts-bg"></div>
+      <div class="ts-inner">
+        <div class="ts-kicker">v2.0 · 실사 공포 탈출 · DOORS</div>
+        <h1 class="ts-title" data-text="자정의 폐교동">자정의 폐교동</h1>
+        <p class="ts-sub">문을 열고, 숨고, 뒤돌아 달아나라 — 30개의 문</p>
+        <div class="ts-best" id="title-best">BEST DOOR —</div>
+        <button id="btn-start" class="btn btn-red btn-big" type="button">▶ 새로 시작</button>
+        <button id="btn-continue" class="btn btn-ghost btn-big hidden" type="button">이어하기</button>
+        <div class="ts-legend">
+          <span><b>🚪</b> 전진</span><span><b>🗄</b> 숨기</span><span><b>↺</b> 뒤돌아보기</span><span><b>🔦</b> 손전등</span>
+        </div>
+        <div class="ts-sound">
+          <span>사운드</span>
+          <button id="btn-sound-title" class="ts-toggle" type="button">ON</button>
+        </div>
+        <div class="ts-foot">이어폰 권장 · 외부 연결 0 · 피·고어 없음</div>
+      </div>
+    </section>
 
     <!-- ============ 엔딩 ============ -->
-    <div id="endingScreen" class="overlay hidden">
-      <div class="ending-inner">
-        <div class="ending-kicker">TRUE ENDING</div>
-        <h2 class="ending-title">탈출 성공</h2>
-        <div id="endingLines" class="ending-lines"></div>
-        <div id="endingRoadmap" class="ending-roadmap"></div>
-        <div class="ending-actions">
-          <button id="btnEndingRestart" class="btn">처음부터 다시</button>
-          <button id="btnEndingTitle" class="btn btn-ghost">타이틀로</button>
+    <section id="ending-screen" class="screen ending-screen">
+      <div class="es-bg"></div>
+      <div class="es-inner">
+        <div class="ts-kicker">DOOR 030 · ESCAPED</div>
+        <h1 class="es-title">탈출 성공</h1>
+        <p class="es-sub">자정의 폐교동, 서른 개의 문을 모두 지나 나왔다.</p>
+        <div class="es-stats">
+          <div><span>클리어 타임</span><b id="es-time">00:00</b></div>
+          <div><span>최고 기록</span><b id="es-best">00:00</b></div>
+          <div><span>모은 코인</span><b id="es-coins">0</b></div>
+          <div><span>BEST DOOR</span><b id="es-door">030</b></div>
         </div>
+        <button id="btn-again" class="btn btn-red btn-big" type="button">▶ 다시 도전</button>
+        <button id="btn-end-title" class="btn btn-ghost btn-big" type="button">타이틀로</button>
       </div>
-    </div>
+    </section>
 
   </div>
 </div>
 
-<!-- 외부 의존성 0 · 모든 경로 상대 경로(./assets/...) -->
-<script src="assets-manifest.js"></script>
 <script src="audio.js"></script>
-<script src="stages.js"></script>
+<script src="rooms.js"></script>
+<script src="entities.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
