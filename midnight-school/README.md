@@ -92,10 +92,10 @@ midnight-school/
 
 ## 6. 배포 (GitHub Pages)
 
-- 저장소: `KWANGBAEKIM/midnight-school` (public) — `main` 브랜치 루트를 그대로 배포
-- Pages 활성화: Settings → Pages → Deploy from a branch → `main` / `/ (root)`
-- 배포 주소: `https://kwangbaekim.github.io/midnight-school/`
-- 정적 파일만 있으므로 빌드 단계 없음. 파일을 수정해 `main`에 푸시하면 1~2분 내 반영.
+- 저장소: `KWANGBAEKIM/doublehoo-tools` (public) → `midnight-school/` 하위 폴더로 배포
+- 배포 주소: `https://kwangbaekim.github.io/doublehoo-tools/midnight-school/`
+- 정적 파일만 있으므로 빌드 단계 없음. `midnight-school/` 파일을 수정해 `main`에 푸시하면 1~2분 내 반영.
+- 모든 경로가 상대 경로(`./assets/...`)라 루트 저장소(`/midnight-school/`)로 옮겨도 그대로 동작.
 
 ---
 
