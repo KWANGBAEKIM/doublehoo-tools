@@ -282,7 +282,7 @@ html, body {
  ===================================================================== */
 #titleScreen {
   background: transparent;
-  justify-content: flex-end;
+  justify-content: flex-start;   /* 내용이 화면보다 길면 위에서부터 스크롤 가능 (margin-top:auto가 여백 있을 때만 하단 정렬) */
   z-index: 30;
   overflow-y: auto;
 }
@@ -743,7 +743,7 @@ html, body {
 #endingScreen {
   z-index: 37;
   background: linear-gradient(180deg, rgba(3, 6, 12, 0.35) 0%, rgba(3, 6, 12, 0.72) 46%, rgba(3, 5, 8, 0.96) 100%);
-  justify-content: flex-end;
+  justify-content: flex-start;
   overflow-y: auto;
 }
 .ending-inner { margin: auto 0 0; padding: 16px 4px 8px; max-width: 420px; }
@@ -774,6 +774,19 @@ html, body {
 .rm-card .rm-head span { font-size: 10px; color: var(--sick); font-weight: 600; margin-left: 6px; letter-spacing: 0.08em; }
 .rm-card .rm-teaser { font-size: 11.5px; line-height: 1.5; color: var(--ink-dim); margin-top: 3px; }
 .rm-card .rm-assets { font-size: 10px; color: var(--ink-faint); margin-top: 4px; letter-spacing: 0.02em; }
+
+/* -------- 가로(데스크톱) 화면 안내: 9:16 단계 옆 빈 공간 -------- */
+#rotateHint { display: none; }
+@media (orientation: landscape) and (min-width: 640px) {
+  #rotateHint {
+    display: block;
+    position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 200px;
+    font-size: 12px; line-height: 1.65; color: #7e7d74; text-align: left;
+    letter-spacing: 0.01em;
+  }
+  #rotateHint b { display: block; font-size: 13px; color: #cfcbbd; margin-bottom: 4px; }
+}
 
 /* -------- 작은 화면 보정 -------- */
 @media (max-height: 700px) {
