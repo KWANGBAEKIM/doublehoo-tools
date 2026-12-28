@@ -53,19 +53,20 @@
   };
 
   /* ---------------------------------------------------------------- 엘리먼트 */
-  var stage, world, inner, bgA, bgB, toneEl, doorRig, doorLeaf, doorPlate, fxRushImg,
+  var stage, world, inner, bgA, bgB, toneEl, fxRushImg,
       eyesLayer, eyesArt, hotspots, hsDoor, hsHide, hsSearch, rearLayer, bgRear, rearFar,
       doorScene, dsImg, dsPlate,
       hideView, hideArt, seekPanel, seekDoors, seekTimerFill, chaseHud, chaseTimeFill, chasePips,
       hud, hudDoor, hudZone, hudBest, hudCoins, hudBattFill, btnSound, oxygen, oxyFill,
-      tutorial, dock, btnLight, btnLook, btnHide, btnGo, toast, toastImg, toastK, toastV,
+      goalHud, goalTxt, goalCur, goalOn, suggested,
+      dock, btnLight, btnLook, btnHide, btnGo, toast, toastImg, toastK, toastV,
       scare, scareImg, scareR, scareC, deathCard, deathEmoji, deathTitle, deathTip, deathStats,
       btnRetry, btnToTitle, titleScreen, titleBest, btnStart, btnContinue, btnSoundTitle,
       endingScreen, esTime, esBest, esCoins, esDoor, btnAgain, btnEndTitle;
 
   /* 타이머 */
   var roomTimers = [];      // 방 단위 (enterRoom/transition 시 전부 해제)
-  var deathTimer = null, tutTimer = null, toastTimer = null, litTimers = [];
+  var deathTimer = null, toastTimer = null, litTimers = [];
   function rt(fn, ms) { var id = setTimeout(fn, ms); roomTimers.push(id); return id; }
   function clearRoomTimers() { for (var i = 0; i < roomTimers.length; i++) { clearTimeout(roomTimers[i]); } roomTimers = []; }
 
@@ -108,7 +109,7 @@
   /* ---------------------------------------------------------------- 부팅 */
   function init() {
     stage = $('stage'); world = $('world'); inner = $('world-inner'); bgA = $('bg-a'); bgB = $('bg-b');
-    toneEl = $('tone'); doorRig = $('door-rig'); doorLeaf = $('door-leaf'); doorPlate = $('door-plate');
+    toneEl = $('tone');
     fxRushImg = $('fx-rush-img'); eyesLayer = $('eyes-layer'); eyesArt = $('eyes-art');
     hotspots = $('hotspots'); hsDoor = $('hs-door'); hsHide = $('hs-hide'); hsSearch = $('hs-search');
     rearLayer = $('rear-layer'); bgRear = $('bg-rear'); rearFar = $('rear-far');
@@ -119,7 +120,8 @@
     hud = $('hud'); hudDoor = $('hud-door'); hudZone = $('hud-zone'); hudBest = $('hud-best');
     hudCoins = $('hud-coins'); hudBattFill = $('hud-batt-fill'); btnSound = $('btn-sound');
     oxygen = $('oxygen'); oxyFill = $('oxygen-fill');
-    tutorial = $('tutorial'); dock = $('dock');
+    goalHud = $('goalHud'); goalTxt = $('goal-txt'); goalCur = ''; goalOn = false; suggested = null;
+    dock = $('dock');
     btnLight = $('btn-light'); btnLook = $('btn-look'); btnHide = $('btn-hide'); btnGo = $('btn-go');
     toast = $('toast'); toastImg = $('toast-img'); toastK = $('toast-k'); toastV = $('toast-v');
     scare = $('scare'); scareImg = $('scare-img'); scareR = $('scare-r'); scareC = $('scare-c');
@@ -169,7 +171,7 @@
       world.style.setProperty('--py', (ny * -10).toFixed(1) + 'px');
     }, { passive: true });
 
-    window.addEventListener('resize', function () { if (state.screen === 'play' && !state.dead) layoutDoor(); });
+    window.addEventListener('resize', function () { updateGoalUi(true); });
     document.addEventListener('visibilitychange', function () { if (document.hidden && state.screen === 'play' && !state.dead) { /* 타이머는 러너가 관리 */ } });
 
     refreshSoundUi();
@@ -263,6 +265,7 @@
     }
     A.stopAmbient(0.1); A.eyesStop(); A.heartStop();
     A.setMuted(A.isMuted());
+    updateGoalUi();
   }
 
   /* ---------------------------------------------------------------- 런 시작 */
@@ -288,7 +291,6 @@
     HGq.log('retry', { door: state.door });
     enterRoom(state.door, { retry: true });
   }
-
   /* ---------------------------------------------------------------- 방 입장 */
   function enterRoom(n, opts) {
     opts = opts || {};
@@ -302,7 +304,6 @@
     state.encounterDone = !room.entity;   /* 엔티티가 있는 방은 조우가 끝나기 전엔 문이 열리지 않는다(스킵 방지) */
     state.rearCooldownUntil = perf() + 900;
     if (state.bestDoor < n - 1) { state.bestDoor = n - 1; }
-    if (!room.tut) { hideTutorial(); } else { hideTutorial(); }
 
     stage.classList.remove('flicker', 'passing', 'whisper', 'eyes', 'hidden-view', 'door-opening', 'in-hide', 'rear', 'scare-on', 'light-on');
     rearLayer.classList.remove('on'); doorScene.classList.remove('on'); seekPanel.classList.remove('on'); chaseHud.classList.remove('on');
@@ -317,15 +318,15 @@
     /* 배경 크로스페이드 */
     swapBg('assets/' + room.bg, !!(opts.fromDoor || opts.retry));
 
-    /* 핫스팟 배치 */
+    /* 핫스팟 배치 — 투명 히트영역 + 알약형 다이이제틱 마커 (🚪 001 · 🔒 잠김 · 🗄 사물함 · 🔍 서랍/🔑 열쇠) */
     placeHotspot(hsDoor, room.door); placeHotspot(hsHide, room.hide); placeHotspot(hsSearch, room.search);
-    placeDoorRig(room);
-    hsSearch.classList.remove('done');
+    hsSearch.classList.remove('done', 'hint');
     hsDoor.classList.toggle('locked', !!room.locked);
-    hsDoor.querySelector('.badge').textContent = room.locked ? '🔒' : '🚪';
-    doorPlate.textContent = pad3(n);
+    markerSet(hsDoor, room.locked ? '🔒' : '🚪', room.locked ? '잠김' : pad3(n));
+    if (room.locked) { markerSet(hsSearch, '🔑', '열쇠'); hsSearch.classList.add('hint'); }
+    else { markerSet(hsSearch, '🔍', '서랍'); }
+    markerSet(hsHide, '🗄', '사물함');
     dsPlate.textContent = pad3(n);
-    layoutDoor();
 
     /* 걷기(walk-bob) 입장 연출 */
     world.style.setProperty('--fo', (room.door.x + room.door.w / 2) + '% ' + (room.door.y + room.door.h / 2) + '%');
@@ -339,8 +340,10 @@
     A.ambient(ZONES[room.zone].amb);
     preloadRoom(n + 1); preloadRoom(n + 2);
 
-    /* 첫 1~2방 미니 튜토 (아이콘 위주) */
-    if (room.tut === 'door') { showTutorial('<span class="tut-chip">🚪 문 열기</span>', 6000); }
+    /* v2.1 상단 목표 배지 — 방 입장 즉시 갱신. 첫 DOOR 001 은 배지가 가장 먼저 눈에 들어오게 인트로 강조 */
+    goalCur = '';
+    updateGoalUi(true);
+    if (n === 1 && opts.fresh) { retrigger(goalHud, 'intro'); }
 
     saveRun();
     HGq.log('enter', { zone: room.zone, bg: room.bg, view: state.view, entity: room.entity ? room.entity.type : null });
@@ -406,17 +409,71 @@
   function placeHotspot(el, r) {
     el.style.left = r.x + '%'; el.style.top = r.y + '%'; el.style.width = r.w + '%'; el.style.height = r.h + '%';
   }
-  function placeDoorRig(room) {
-    var d = room.door;
-    doorRig.style.left = d.x + '%'; doorRig.style.top = d.y + '%'; doorRig.style.width = d.w + '%'; doorRig.style.height = d.h + '%';
+  /* 알약형 마커 글자/아이콘 교체 (문 번호·잠김·열쇠 등) */
+  function markerSet(hs, ico, txt) {
+    var i = hs.querySelector('.mk-ico'), t = hs.querySelector('.mk-txt');
+    if (i) { i.textContent = ico; }
+    if (t) { t.textContent = txt; }
   }
-  function layoutDoor() {
-    var room = R[state.door], d = room ? room.door : null;
-    if (!d || !world) return;
-    var wpx = world.clientWidth || 390;
-    var dp = Math.max(9, Math.round(wpx * (d.w / 100) * 0.24));
-    doorPlate.style.fontSize = dp + 'px';
-    doorLeaf.style.setProperty('--pw', Math.round(wpx * (d.w / 100) * 0.06) + 'px');
+
+  /* ---------------------------------------------------------------- v2.1 목표 HUD · 추천 버튼 */
+  /* 지금 상황에서 "무엇을 해야 하는지" 한 줄만 — 스포 없이 행동만 안내 */
+  function goalInfo() {
+    if (state.screen !== 'play' || state.dead) { return null; }
+    var ph = state.phase, room = R[state.door], n = state.door;
+    if (ph === 'transition') { return null; }
+    if (ph === 'warning') {
+      if (state.hidden) { return { text: '🫁 숨 참고 대기 — 곧 지나갑니다!', suggest: null, danger: true }; }
+      return { text: '⚠ 불 깜빡인다! 지금 [숨기]!', suggest: 'btn-hide', danger: true, hideUrgent: true };
+    }
+    if (ph === 'passing') { return { text: '🫁 숨 참고 대기 — 지나가는 중…', suggest: null, danger: true }; }
+    if (ph === 'gap') {
+      var next = (runner.cur && runner.cur.passIndex) ? runner.cur.passIndex + 1 : 2;
+      return { text: '🫁 숨 참고 대기 — ' + next + '차 돌진 주의!', suggest: state.hidden ? null : 'btn-hide', danger: true, hideUrgent: !state.hidden };
+    }
+    if (ph === 'whisper') { return { text: '👂 등 뒤에서 "psst!" — [뒤돌아보기]!', suggest: 'btn-look', danger: true }; }
+    if (ph === 'eyes') {
+      if (state.hidden) { return { text: '🫁 숨는 중 — [나오기]로 나와 다음 방으로', suggest: 'btn-hide', danger: false }; }
+      return { text: '👁 시선 회피! [손전등 끄기] 후 문 열기', suggest: 'btn-go', danger: false };
+    }
+    if (ph === 'seek') { return { text: '🏃 현재 번호(' + pad3(n) + ')의 진짜 문을 누르세요!', suggest: null, danger: true }; }
+    if (ph === 'chase') { return { text: '🏃 전진 연타로 달려라!', suggest: 'btn-go', danger: true }; }
+    /* idle · clear */
+    if (state.hidden) {
+      return { text: (ph === 'clear' ? '🫁 안전! ' : '🫁 숨는 중 — ') + '[나오기]로 나와 다음 방으로', suggest: 'btn-hide', danger: false };
+    }
+    if (room && room.locked && !state.unlocked) { return { text: '🔒 문이 잠겼어요 — 서랍에서 열쇠 찾기', suggest: null, danger: false }; }
+    if (room && room.locked && state.unlocked) { return { text: '🔑 열쇠 획득! 잠긴 문을 여세요', suggest: 'btn-go', danger: false }; }
+    return { text: '🚪 문을 열어 다음 방으로', suggest: 'btn-go', danger: false };
+  }
+  function applySuggest(id) {
+    id = id || null;
+    if (id === suggested) { return; }
+    suggested = id;
+    var btns = [btnLight, btnLook, btnHide, btnGo];
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i]) { btns[i].classList.toggle('is-suggested', !!id && btns[i].id === id); }
+    }
+  }
+  function updateGoalUi(force) {
+    if (!goalHud) { return; }
+    var g = goalInfo();
+    if (!g) {
+      if (goalOn) { goalHud.classList.remove('on', 'danger', 'intro'); goalOn = false; }
+      goalCur = '';
+      applySuggest(null);
+      if (btnHide) { btnHide.classList.remove('urgent'); }
+      return;
+    }
+    if (!goalOn) { goalHud.classList.add('on'); goalOn = true; }
+    if (goalCur !== g.text) {
+      goalCur = g.text; goalTxt.textContent = g.text;
+      if (force !== 'noflash') { retrigger(goalHud, 'flash'); }
+    }
+    goalHud.classList.toggle('danger', !!g.danger);
+    applySuggest(state.rear ? null : g.suggest);
+    /* 숨기 버튼 빨간 긴급 펄스는 "아직 안 숨었을 때"만 — 숨은 뒤 나오기 버튼이 빨갛게 부풀지 않도록 */
+    if (btnHide) { btnHide.classList.toggle('urgent', !!g.hideUrgent); }
   }
 
   /* ---------------------------------------------------------------- HUD */
@@ -450,14 +507,7 @@
     }
   }
 
-  /* ---------------------------------------------------------------- 튜토리얼 / 토스트 */
-  function showTutorial(html, ms) {
-    tutorial.innerHTML = html; tutorial.classList.add('on');
-    if (tutTimer) clearTimeout(tutTimer);
-    tutTimer = setTimeout(function () { tutorial.classList.remove('on'); }, ms || 4500);
-  }
-  function hideTutorial() { tutorial.classList.remove('on'); if (tutTimer) { clearTimeout(tutTimer); tutTimer = null; } }
-
+  /* ---------------------------------------------------------------- 토스트 */
   function showToast(icon, text, img) {
     toastK.textContent = icon; toastV.textContent = text;
     if (img) { toastImg.src = 'assets/' + img; toastImg.style.display = 'block'; } else { toastImg.style.display = 'none'; }
@@ -511,6 +561,7 @@
   function beginTransition() {
     state.phase = 'transition';
     clearRoomTimers(); runner.clear();
+    updateGoalUi();
     stage.classList.remove('whisper'); btnLook.classList.remove('urgent');
     seekPanel.classList.remove('on'); chaseHud.classList.remove('on'); A.seekStop();
     A.doorCreak();
@@ -558,6 +609,7 @@
     btnHide.querySelector('.db-txt').textContent = '나오기';
     btnHide.querySelector('.db-ico').textContent = '↩';
     A.lockerIn();
+    updateGoalUi();
     HGq.log('hide', { phase: state.phase });
   }
 
@@ -575,6 +627,7 @@
     btnHide.querySelector('.db-txt').textContent = '숨기';
     btnHide.querySelector('.db-ico').textContent = '🗄';
     A.lockerOut();
+    updateGoalUi();
     HGq.log('unhide', { phase: state.phase });
   }
 
@@ -599,7 +652,7 @@
     if (state.phase === 'transition' || state.phase === 'seek' || state.phase === 'chase') return;
     if (E.isPanicDanger(state.phase)) { die(state.phase === 'whisper' ? 'SCREECH' : runner.cur.type, { actionAt: t }); return; }
     if (state.searched) { A.searchRustle(); flashLit(hsSearch); return; }
-    state.searched = true; hsSearch.classList.add('done');
+    state.searched = true; hsSearch.classList.add('done'); hsSearch.classList.remove('hint');
     A.searchRustle();
     giveLoot(R[state.door].loot);
     HGq.log('search', { kind: R[state.door].loot.kind });
@@ -609,7 +662,12 @@
     if (!loot) return;
     if (loot.kind === 'coins') { state.coins += (loot.amount || 10); showToast('🪙', '+' + (loot.amount || 10) + ' 코인', null); later(function () { A.pickCoin(); }, 120); }
     else if (loot.kind === 'battery') { state.battery = Math.min(100, state.battery + (loot.amount || 40)); showToast('🔦', '배터리 +' + (loot.amount || 40) + '%', null); A.pickBattery(); }
-    else if (loot.kind === 'key') { state.keys++; state.unlocked = true; hsDoor.classList.remove('locked'); hsDoor.querySelector('.badge').textContent = '🚪'; showToast('🔑', '열쇠 획득 — 잠긴 문이 열린다', 'prop02_rusty_key.webp'); A.pickKey(); }
+    else if (loot.kind === 'key') {
+      state.keys++; state.unlocked = true; hsDoor.classList.remove('locked');
+      markerSet(hsDoor, '🚪', pad3(state.door));
+      hsSearch.classList.remove('hint');
+      showToast('🔑', '열쇠 획득 — 잠긴 문이 열린다', 'prop02_rusty_key.webp'); A.pickKey();
+    }
     else if (loot.kind === 'talisman') { state.talismans++; showToast('🧿', '부적 획득 — 죽음을 한 번 막아준다', 'prop04_talisman_note.webp'); A.pickTalisman(); }
     updateHud();
   }
@@ -640,7 +698,6 @@
   /* startRear(mode): mode = 'repel' | 'roll' | 'empty' */
   function startRear(mode, t) {
     state.rear = true; state.lookBusy = true; state.rearEndAt = 0;
-    hideTutorial();
     var prev = R[Math.max(1, state.door - 1)];
     var cur = R[state.door];
     /* 지나온 방 = 직전 방 배경 (1번 문이면 현재 방을 반전) */
@@ -722,6 +779,7 @@
   function endRear(early) {
     if (!state.rear) return;
     state.rear = false; state.lookBusy = false; state.rearEndAt = 0;
+    updateGoalUi();
     rearLayer.classList.remove('on', 'turning');
     stage.classList.remove('rear');
     rearFar.style.display = 'none';
@@ -735,15 +793,15 @@
     state.phase = 'warning';
     state.warnDeadline = info.deadline;
     stage.classList.add('flicker');
-    btnHide.classList.add('urgent');
     if (info.type === 'RUSH') { A.warnRush(); }
     else { A.warnAmbush(info.passIndex, info.final); }
-    if (state.door === 2) { showTutorial('<span class="tut-chip">불 깜빡임 = 🗄 숨기</span>', 3000); }
+    updateGoalUi();
     HGq.log('warn', { type: info.type, passIndex: info.passIndex, passes: info.passes, window: info.window, deadline: +info.deadline.toFixed(1) });
   }
 
   function onPass(info) {
     state.phase = 'passing';
+    updateGoalUi();
     stage.classList.remove('flicker');
     retrigger(stage, 'passing');
     var room = R[state.door];
@@ -759,6 +817,7 @@
 
   function onGap(info) {
     state.phase = 'gap';
+    updateGoalUi();
     stage.classList.remove('passing');
     stage.classList.add('flicker');
     fxRushImg.classList.remove('run');
@@ -769,6 +828,7 @@
 
   function onClear(info) {
     state.phase = 'clear'; state.encounterDone = true;
+    updateGoalUi();
     stage.classList.remove('flicker', 'passing');
     fxRushImg.classList.remove('run');
     btnHide.classList.remove('urgent');
@@ -776,10 +836,12 @@
   }
   function onIdle() {
     if (state.screen === 'play' && !state.dead) { state.phase = 'idle'; }
+    updateGoalUi();
   }
 
   function onWhisper(info) {
     state.phase = 'whisper';
+    updateGoalUi();
     state.whisperDeadline = info.deadline;
     stage.classList.add('whisper');
     btnLook.classList.add('urgent');
@@ -788,6 +850,7 @@
   }
   function onRepelled(info) {
     state.phase = 'clear'; state.encounterDone = true;
+    updateGoalUi();
     stage.classList.remove('whisper');
     btnLook.classList.remove('urgent');
     HGq.log('repelled');
@@ -796,6 +859,7 @@
   /* ------------------------------------------------ EYES */
   function onEyesStart() {
     state.phase = 'eyes'; state.encounterDone = true;
+    updateGoalUi();
     if (state.lightOn) { state.lightOn = false; A.flash(false); }
     updateLightUi();
     stage.classList.add('eyes');
@@ -839,6 +903,7 @@
   /* ------------------------------------------------ SEEK */
   function onSeekStart(info) {
     state.phase = 'seek';
+    updateGoalUi();
     state.seekDeadline = info.deadline;
     state.seekChooseMs = info.chooseMs;
     state.seekStart = perf();
@@ -863,6 +928,7 @@
   }
   function onSeekChase(info) {
     state.phase = 'chase';
+    updateGoalUi();
     state.chaseDeadline = info.deadline;
     state.chaseMs = info.rushMs;
     seekPanel.classList.remove('on'); A.seekStop();
@@ -887,6 +953,7 @@
   }
   function onSeekSuccess() {
     state.encounterDone = true;
+    updateGoalUi();
     chaseHud.classList.remove('on');
     A.seekSuccess();
     HGq.log('seekSuccess');
@@ -966,6 +1033,7 @@
     saveRun();
     state.screen = 'dead-pending';
     cancelDeathTimer();
+    updateGoalUi();
     deathTimer = setTimeout(function () { showDeathCard(cause); }, SCARE_MS);
   }
 
@@ -1016,6 +1084,7 @@
     esDoor.textContent = '030';
     endingScreen.classList.add('on');
     saveRun();
+    updateGoalUi();
     A.chimeEnding();
     HGq.log('ending', { timeMs: Math.round(total), coins: state.coins });
   }
@@ -1029,6 +1098,7 @@
     lastTick = t;
 
     if (state.screen === 'play' && !state.dead) {
+      updateGoalUi();
       /* 손전등 배터리 */
       if (state.lightOn) {
         if (state.battery > 0) {
@@ -1094,7 +1164,13 @@
       view: state.view, bestDoor: state.bestDoor, bestTimeMs: Math.round(state.bestTimeMs || 0), deaths: state.deaths,
       runMs: state.runStart ? Math.round(perf() - state.runStart) : 0,
       muted: A.isMuted(), dropin: HG.Assets.has, scareOn: scare ? scare.classList.contains('on') : false,
-      tutorial: tutorial ? tutorial.textContent : '', tutorialOn: tutorial ? tutorial.classList.contains('on') : false
+      tutorial: '', tutorialOn: false,
+      goal: goalHud && goalOn ? goalTxt.textContent : '', goalOn: !!goalOn,
+      goalClipped: !!(goalHud && goalOn && goalTxt && goalTxt.scrollWidth > goalTxt.clientWidth + 1),
+      goalDanger: goalHud ? goalHud.classList.contains('danger') : false,
+      goalIntro: goalHud ? goalHud.classList.contains('intro') : false,
+      suggested: suggested,
+      suggestedDom: [btnLight, btnLook, btnHide, btnGo].filter(function (b) { return b && b.classList.contains('is-suggested'); }).map(function (b) { return b.id; })
     };
   };
   HGq.setForceLook = function (v) { state.forceLook = v; };

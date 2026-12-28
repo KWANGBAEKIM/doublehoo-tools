@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050404">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>자정의 폐교동 v2.0 — DOORS</title>
-<link rel="stylesheet" href="style.css">
+<title>자정의 폐교동 v2.1 — DOORS</title>
+<link rel="stylesheet" href="style.css?v=2.1">
 </head>
 <body>
 <div id="app">
@@ -19,17 +19,8 @@
           <img id="bg-a" class="bg cur" alt="" draggable="false">
           <img id="bg-b" class="bg alt" alt="" draggable="false">
 
-          <!-- 문 (portal + 문짝 + 번호판) -->
-          <div id="door-rig" class="door-rig">
-            <div class="portal"><i class="portal-deep"></i></div>
-            <div class="leaf" id="door-leaf">
-              <i class="plank p1"></i><i class="plank p2"></i><i class="plank p3"></i>
-              <span class="plate" id="door-plate">001</span>
-              <span class="knob"></span>
-              <span class="crack"></span>
-            </div>
-            <div class="door-frame"></div>
-          </div>
+          <!-- v2.1: 방 안의 떠다니는 문 스티커 제거 — 실사 배경을 풀스크린 영화 스틸컷으로 그대로 살린다.
+               문 열기 연출은 풀스크린 전환 씬(#door-scene · door_closed_frame.webp)과 하단 전진 버튼/문 마커가 담당. -->
 
           <!-- 엔티티 통과 연출 (사물함 틈으로 비침) -->
           <img id="fx-rush-img" class="fx-rush-img" alt="" draggable="false">
@@ -37,16 +28,16 @@
           <!-- 붉은 시선 (EYES) — 드롭인 슬롯 entity_eyes_cluster.webp 있으면 사용 -->
           <div id="eyes-layer" class="eyes-layer"><div class="eyes-fit"><img id="eyes-art" class="eyes-art" alt="" draggable="false"></div></div>
 
-          <!-- 인터랙션 핫스팟 -->
+          <!-- 인터랙션 핫스팟 — 투명 히트영역 + 깔끔한 알약형 다이이제틱 마커(🗄 사물함 · 🔍 서랍/🔑 열쇠 · 🚪 001) -->
           <div id="hotspots" class="hotspots">
             <button id="hs-hide" class="hotspot hs-hide" type="button" aria-label="숨기">
-              <span class="rim"></span><span class="badge">🗄</span>
+              <span class="marker"><span class="mk-ico">🗄</span><span class="mk-txt">사물함</span></span>
             </button>
             <button id="hs-search" class="hotspot hs-search" type="button" aria-label="뒤지기">
-              <span class="rim"></span><span class="badge">🔍</span>
+              <span class="marker"><span class="mk-ico">🔍</span><span class="mk-txt">서랍</span></span>
             </button>
             <button id="hs-door" class="hotspot hs-door" type="button" aria-label="문 열기">
-              <span class="rim"></span><span class="badge">🚪</span>
+              <span class="marker"><span class="mk-ico">🚪</span><span class="mk-txt">001</span></span>
             </button>
           </div>
         </div>
@@ -92,10 +83,29 @@
     <div id="seek-panel" class="seek-panel">
       <div class="seek-head"><span class="seek-kicker">SEEK</span></div>
       <div class="seek-timer"><i id="seek-timer-fill"></i></div>
+      <!-- v2.1: 촌스러운 CSS 네모 문 폐기 → 실사 문 이미지(door_closed_frame.webp) 3장 + 금속 번호판 프레임 안 동적 숫자 + 문 아래 틈새 볼륨 라이트 -->
       <div class="seek-doors">
-        <button id="seek-0" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
-        <button id="seek-1" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
-        <button id="seek-2" class="seek-door" type="button"><span class="sd-leaf"><span class="sd-plate"></span><span class="sd-knob"></span></span><span class="sd-leak"></span></button>
+        <button id="seek-0" class="seek-door" type="button" aria-label="문 선택">
+          <span class="sd-art" aria-hidden="true"></span>
+          <span class="sd-plate" aria-hidden="true"></span>
+          <span class="sd-glow" aria-hidden="true"></span>
+          <span class="sd-leak" aria-hidden="true"></span>
+          <span class="sd-spill" aria-hidden="true"></span>
+        </button>
+        <button id="seek-1" class="seek-door" type="button" aria-label="문 선택">
+          <span class="sd-art" aria-hidden="true"></span>
+          <span class="sd-plate" aria-hidden="true"></span>
+          <span class="sd-glow" aria-hidden="true"></span>
+          <span class="sd-leak" aria-hidden="true"></span>
+          <span class="sd-spill" aria-hidden="true"></span>
+        </button>
+        <button id="seek-2" class="seek-door" type="button" aria-label="문 선택">
+          <span class="sd-art" aria-hidden="true"></span>
+          <span class="sd-plate" aria-hidden="true"></span>
+          <span class="sd-glow" aria-hidden="true"></span>
+          <span class="sd-leak" aria-hidden="true"></span>
+          <span class="sd-spill" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
 
@@ -119,11 +129,11 @@
       </div>
     </header>
 
+    <!-- 실시간 목표 배지 (HUD 바로 아래 1줄 · 텍스트 스포 없이 지금 할 행동만) -->
+    <div id="goalHud" class="goal-hud" role="status" aria-live="polite"><span id="goal-txt" class="goal-txt"></span></div>
+
     <!-- 산소 게이지 (숨는 동안) -->
     <div id="oxygen" class="oxygen"><span class="oxy-k">🫁</span><span class="oxy-bar"><i id="oxygen-fill"></i></span></div>
-
-    <!-- 첫 1~2방 미니 튜토 (아이콘 위주) -->
-    <div id="tutorial" class="tutorial"></div>
 
     <!-- ============ 하단 액션 독 ============ -->
     <nav id="dock" class="dock">
@@ -161,7 +171,7 @@
     <section id="title-screen" class="screen title-screen">
       <div class="ts-bg"></div>
       <div class="ts-inner">
-        <div class="ts-kicker">v2.0 · 실사 공포 탈출 · DOORS</div>
+        <div class="ts-kicker">v2.1 · 실사 공포 탈출 · DOORS</div>
         <h1 class="ts-title" data-text="자정의 폐교동">자정의 폐교동</h1>
         <p class="ts-sub">문을 열고, 숨고, 뒤돌아 달아나라 — 30개의 문</p>
         <div class="ts-best" id="title-best">BEST DOOR —</div>
@@ -199,9 +209,9 @@
   </div>
 </div>
 
-<script src="audio.js"></script>
-<script src="rooms.js"></script>
-<script src="entities.js"></script>
-<script src="game.js"></script>
+<script src="audio.js?v=2.1"></script>
+<script src="rooms.js?v=2.1"></script>
+<script src="entities.js?v=2.1"></script>
+<script src="game.js?v=2.1"></script>
 </body>
 </html>

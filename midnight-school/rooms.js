@@ -27,25 +27,26 @@
     { id: 'parking',  name: '지하주차장',       amb: 'parking'  }
   ];
 
-  /* 배경별 핫스팟 좌표 (x, y, w, h — %) */
+  /* 배경별 핫스팟 좌표 (x, y, w, h — %) — v2.1: 알약형 마커가 화면 밖으로 잘리지 않도록
+     모든 중심을 월드 가로 18~82% · 세로 19~74% 안으로 정돈(좌우 반전 방에서도 대칭이라 동일). */
   var A = {
-    hall:    { door: { x: 19, y: 35, w: 14, h: 24 }, hide: { x: 1,  y: 36, w: 15, h: 40 }, search: { x: 34, y: 45, w: 16, h: 12 } },
-    classrm: { door: { x: 82, y: 30, w: 16, h: 26 }, hide: { x: 36, y: 45, w: 26, h: 15 }, search: { x: 4,  y: 56, w: 28, h: 16 } },
-    infirm:  { door: { x: 36, y: 44, w: 15, h: 34 }, hide: { x: 0,  y: 46, w: 17, h: 27 }, search: { x: 18, y: 56, w: 16, h: 14 } },
-    ward:    { door: { x: 36, y: 44, w: 13, h: 22 }, hide: { x: 1,  y: 41, w: 14, h: 34 }, search: { x: 50, y: 62, w: 20, h: 14 } },
-    corrid:  { door: { x: 28, y: 36, w: 12, h: 22 }, hide: { x: 11, y: 30, w: 12, h: 36 }, search: { x: 44, y: 45, w: 14, h: 18 } },
-    waitrm:  { door: { x: 77, y: 22, w: 21, h: 30 }, hide: { x: 32, y: 46, w: 24, h: 29 }, search: { x: 29, y: 27, w: 18, h: 18 } },
-    living:  { door: { x: 46, y: 42, w: 12, h: 32 }, hide: { x: 12, y: 28, w: 20, h: 44 }, search: { x: 33, y: 74, w: 14, h: 10 } },
-    kitchen: { door: { x: 77, y: 30, w: 18, h: 34 }, hide: { x: 1,  y: 52, w: 28, h: 22 }, search: { x: 30, y: 64, w: 22, h: 14 } },
-    boiler:  { door: { x: 18, y: 30, w: 16, h: 32 }, hide: { x: 0,  y: 30, w: 13, h: 40 }, search: { x: 64, y: 40, w: 24, h: 26 } },
-    platform:{ door: { x: 28, y: 36, w: 13, h: 24 }, hide: { x: 73, y: 30, w: 23, h: 40 }, search: { x: 1,  y: 62, w: 22, h: 14 } },
-    train:   { door: { x: 45, y: 40, w: 12, h: 24 }, hide: { x: 12, y: 56, w: 20, h: 14 }, search: { x: 64, y: 56, w: 22, h: 14 } },
-    carousel:{ door: { x: 0,  y: 44, w: 13, h: 30 }, hide: { x: 48, y: 50, w: 26, h: 24 }, search: { x: 1,  y: 68, w: 20, h: 13 } },
-    tent:    { door: { x: 37, y: 13, w: 20, h: 28 }, hide: { x: 57, y: 22, w: 38, h: 38 }, search: { x: 0,  y: 45, w: 30, h: 19 } },
-    tunnel:  { door: { x: 36, y: 27, w: 31, h: 33 }, hide: { x: 0,  y: 44, w: 17, h: 36 }, search: { x: 62, y: 62, w: 24, h: 15 } },
-    cabin:   { door: { x: 70, y: 34, w: 22, h: 44 }, hide: { x: 0,  y: 42, w: 14, h: 40 }, search: { x: 16, y: 82, w: 40, h: 10 } },
-    parking: { door: { x: 42, y: 31, w: 18, h: 22 }, hide: { x: 0,  y: 34, w: 13, h: 38 }, search: { x: 68, y: 56, w: 26, h: 18 } },
-    elevator:{ door: { x: 28, y: 30, w: 26, h: 44 }, hide: { x: 1,  y: 30, w: 22, h: 40 }, search: { x: 58, y: 28, w: 16, h: 20 } }
+    hall:    { door: { x: 20, y: 34, w: 15, h: 26 }, hide: { x: 40, y: 38, w: 16, h: 28 }, search: { x: 62, y: 44, w: 18, h: 14 } },
+    classrm: { door: { x: 61, y: 30, w: 15, h: 26 }, hide: { x: 37, y: 46, w: 24, h: 16 }, search: { x: 12, y: 58, w: 22, h: 14 } },
+    infirm:  { door: { x: 22, y: 42, w: 15, h: 30 }, hide: { x: 44, y: 44, w: 16, h: 28 }, search: { x: 66, y: 52, w: 16, h: 14 } },
+    ward:    { door: { x: 36, y: 42, w: 14, h: 24 }, hide: { x: 18, y: 46, w: 14, h: 28 }, search: { x: 58, y: 58, w: 20, h: 14 } },
+    corrid:  { door: { x: 30, y: 36, w: 13, h: 24 }, hide: { x: 48, y: 34, w: 14, h: 32 }, search: { x: 68, y: 46, w: 14, h: 16 } },
+    waitrm:  { door: { x: 64, y: 26, w: 16, h: 30 }, hide: { x: 34, y: 50, w: 24, h: 22 }, search: { x: 18, y: 28, w: 20, h: 16 } },
+    living:  { door: { x: 44, y: 42, w: 13, h: 30 }, hide: { x: 22, y: 34, w: 18, h: 32 }, search: { x: 64, y: 62, w: 16, h: 12 } },
+    kitchen: { door: { x: 66, y: 32, w: 16, h: 30 }, hide: { x: 22, y: 50, w: 20, h: 22 }, search: { x: 22, y: 26, w: 22, h: 16 } },
+    boiler:  { door: { x: 22, y: 30, w: 15, h: 30 }, hide: { x: 42, y: 34, w: 14, h: 36 }, search: { x: 62, y: 50, w: 20, h: 20 } },
+    platform:{ door: { x: 30, y: 36, w: 14, h: 24 }, hide: { x: 54, y: 32, w: 16, h: 36 }, search: { x: 18, y: 62, w: 22, h: 12 } },
+    train:   { door: { x: 44, y: 38, w: 13, h: 24 }, hide: { x: 22, y: 56, w: 18, h: 14 }, search: { x: 64, y: 56, w: 16, h: 14 } },
+    carousel:{ door: { x: 22, y: 40, w: 14, h: 28 }, hide: { x: 44, y: 46, w: 18, h: 22 }, search: { x: 66, y: 66, w: 16, h: 12 } },
+    tent:    { door: { x: 38, y: 22, w: 18, h: 26 }, hide: { x: 64, y: 26, w: 18, h: 34 }, search: { x: 20, y: 52, w: 22, h: 18 } },
+    tunnel:  { door: { x: 34, y: 28, w: 24, h: 28 }, hide: { x: 18, y: 58, w: 16, h: 22 }, search: { x: 66, y: 56, w: 16, h: 14 } },
+    cabin:   { door: { x: 64, y: 32, w: 18, h: 34 }, hide: { x: 22, y: 34, w: 16, h: 30 }, search: { x: 24, y: 68, w: 26, h: 12 } },
+    parking: { door: { x: 44, y: 30, w: 16, h: 24 }, hide: { x: 22, y: 36, w: 14, h: 34 }, search: { x: 66, y: 56, w: 16, h: 14 } },
+    elevator:{ door: { x: 34, y: 30, w: 24, h: 34 }, hide: { x: 18, y: 32, w: 14, h: 32 }, search: { x: 64, y: 32, w: 16, h: 20 } }
   };
 
   /* 2.5D 공간감 — 같은 배경도 방마다 크롭·줌(1.0~1.35x)·좌/우 오프셋·좌우 반전으로 다르게 보인다.

@@ -104,46 +104,10 @@ button { font-family: inherit; }
 .stage.eyes .world-inner { filter: brightness(.72) saturate(.9); }
 .stage.hidden-view .world { filter: blur(.7px) brightness(.98); }
 
-/* ============================================================ DOOR RIG */
-.door-rig { position: absolute; z-index: 3; perspective: 560px; pointer-events: none; }
-.door-rig .portal { position: absolute; inset: 0; background: #020202; box-shadow: inset 0 0 26px 8px #000; overflow: hidden; }
-.door-rig .portal-deep {
-  position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(60% 50% at 50% 56%, rgba(96, 54, 24, .6), rgba(0, 0, 0, .96) 72%);
-  transition: opacity .32s ease;
-}
-.door-rig .leaf {
-  position: absolute; inset: 0; transform-origin: left center; border-radius: 1px;
-  background: linear-gradient(180deg, #3d2c1e 0%, #2a1b11 34%, #34241a 62%, #1e120b 100%);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .66), inset 12px 0 16px rgba(0, 0, 0, .5), inset -6px 0 12px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .85);
-  overflow: hidden;
-  transition: transform .52s cubic-bezier(.32, .08, .28, 1), filter .3s;
-  backface-visibility: hidden;
-}
-.door-rig .plank { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .5); }
-.door-rig .plank.p1 { top: 33%; } .door-rig .plank.p2 { top: 66%; } .door-rig .plank.p3 { top: 88%; }
-.door-rig .plate {
-  position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
-  font-family: var(--serif); font-weight: 900; letter-spacing: .05em; line-height: 1.05;
-  color: #ead9b6; text-shadow: 0 0 7px rgba(0, 0, 0, .95), 0 1px 0 #000;
-  background: rgba(0, 0, 0, .42); padding: 2px 6px; border: 1px solid rgba(210, 190, 150, .3); border-radius: 2px;
-  white-space: nowrap;
-}
-.door-rig .knob {
-  position: absolute; right: 13%; top: 52%; width: 9%; aspect-ratio: 1; min-width: 4px; max-width: 12px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #a48c5a, #4a3b22 72%); box-shadow: 0 0 4px #000;
-}
-.door-rig .crack { position: absolute; left: 8%; top: 42%; width: 38%; height: 1px; background: rgba(0, 0, 0, .6); transform: rotate(17deg); }
-.door-rig .door-frame {
-  position: absolute; inset: -3px; border: 2px solid rgba(16, 11, 8, .92); border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .85), inset 0 0 14px rgba(0, 0, 0, .85); pointer-events: none;
-}
-.world-inner.flip .plate { transform: translateX(-50%) scaleX(-1); }
-.world-inner.flip .badge { transform: scaleX(-1) scale(.7); }
-.world-inner.flip .hotspot.lit .badge,
-.world-inner.flip .hotspot:hover .badge,
-.world-inner.flip .hotspot:active .badge { transform: scaleX(-1) scale(1); }
-body.has-door-art .door-rig .leaf { background-image: url(assets/door_closed_frame.webp); background-size: cover; background-position: center; }
+/* ============================================================ v2.1 방 안 문 스티커 전면 제거
+   떠다니는 문 썸네일·두꺼운 네모 테두리 리그는 전면 삭제.
+   실사 배경을 풀스크린 영화 스틸컷으로 살리고, 문 인터랙션은 투명 히트영역 + 알약형 마커(🚪 001)와
+   하단 전진 버튼이 담당한다. 문 열기 연출은 아래 풀스크린 전환 씬(#door-scene)이 그대로 맡는다. */
 
 /* ==== 문 열기 전환 풀스크린 씬 (door_closed_frame.webp + 동적 번호판) ==== */
 .door-scene { position: absolute; inset: 0; z-index: 18; opacity: 0; visibility: hidden; pointer-events: none; perspective: 900px; perspective-origin: 50% 42%; overflow: hidden; background: #000; }
@@ -183,8 +147,6 @@ body.has-door-art .door-rig .leaf { background-image: url(assets/door_closed_fra
   82%  { transform: translate3d(0, 0.2%, 0) scale(1.38); }
   100% { transform: translate3d(0, 0, 0) scale(1.56); }
 }
-.stage.door-opening .door-rig .leaf { transform: rotateY(-104deg); filter: brightness(.6); }
-.stage.door-opening .door-rig .portal-deep { opacity: 1; }
 
 /* 엔티티 통과 잔상 */
 .fx-rush-img {
@@ -239,45 +201,55 @@ body.has-eyes-art .eyes-layer.art .eyes-art { animation: eyesPulse 2.1s ease-in-
   74% { opacity: .82; }
 }
 
-/* ============================================================ HOTSPOTS */
+/* ============================================================ HOTSPOTS (v2.1)
+   떠다니는 스티커·두꺼운 네모 테두리 폐기 → 투명 히트영역 위에 깔끔한 알약형 다이이제틱 마커.
+   문 = 🚪 001 (잠긴 문 🔒 잠김) · 숨을 곳 = 🗄 사물함 · 뒤질 곳 = 🔍 서랍 / 🔑 열쇠 */
 .hotspots { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .hotspot {
   position: absolute; pointer-events: auto; background: transparent; border: 0; padding: 0; margin: 0;
   cursor: pointer; touch-action: manipulation; outline: none;
 }
-.hotspot .rim {
-  position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
-  box-shadow: 0 0 0 1px rgba(255, 214, 150, .16), inset 0 0 18px rgba(255, 196, 120, .10), 0 0 14px rgba(255, 180, 90, .08);
-  animation: rimBreath 3.8s ease-in-out infinite;
-  transition: box-shadow .16s, transform .16s;
-  overflow: hidden;
+.hotspot .marker {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px 0 10px;
+  border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 2;
+  background: linear-gradient(180deg, rgba(22, 16, 12, .62), rgba(6, 5, 4, .78));
+  border: 1px solid rgba(255, 214, 150, .32);
+  color: #ffe6c0; font-size: 12px; letter-spacing: .03em; line-height: 1;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .72), 0 0 14px rgba(255, 170, 90, .12), inset 0 0 10px rgba(255, 190, 110, .07);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95);
+  animation: mkBreath 3.6s ease-in-out infinite;
+  transition: transform .16s, box-shadow .16s, border-color .16s, color .16s, opacity .16s;
 }
-.hotspot .rim::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(115deg, transparent 32%, rgba(255, 232, 196, .12) 46%, transparent 60%);
-  background-size: 240% 240%; animation: rimDust 4.8s linear infinite; opacity: .55;
+.mk-ico { font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)); }
+.mk-txt { line-height: 1; }
+.hs-door .marker { height: 32px; padding: 0 13px 0 11px; border-color: rgba(255, 214, 150, .46); }
+.hs-door .mk-txt { font-family: var(--serif); font-weight: 900; font-size: 14px; letter-spacing: .08em; color: #f6ecda; }
+.hs-door.locked .marker { border-color: rgba(255, 120, 90, .62); color: #ffd6cb; background: linear-gradient(180deg, rgba(34, 14, 10, .72), rgba(10, 5, 4, .84)); }
+.hs-door.locked .mk-txt { font-family: var(--sans); font-weight: 700; font-size: 12px; letter-spacing: .04em; color: #ffd6cb; }
+.hotspot.lit .marker, .hotspot:hover .marker {
+  transform: translate(-50%, -50%) scale(1.07); border-color: rgba(255, 228, 175, .85);
+  box-shadow: 0 0 0 1px rgba(255, 220, 160, .35), 0 0 22px rgba(255, 180, 90, .42), inset 0 0 14px rgba(255, 200, 120, .18);
 }
-.hotspot.hs-door .rim { border-radius: 4px; }
-.hotspot:hover .rim, .hotspot.lit .rim {
-  box-shadow: 0 0 0 1.5px rgba(255, 224, 172, .5), inset 0 0 26px rgba(255, 196, 120, .22), 0 0 22px rgba(255, 180, 90, .28);
-  transform: scale(1.03);
+.hotspot:active .marker { transform: translate(-50%, -50%) scale(.94); }
+.hotspot.deny .marker { animation: denyShake .4s; border-color: rgba(255, 70, 40, .95); box-shadow: 0 0 18px rgba(255, 50, 30, .6); color: #ffb3a6; }
+.hotspot.done .marker { opacity: .26; animation: none; }
+.hs-search.hint .marker { border-color: rgba(255, 222, 150, .78); animation: hintPulse 1.05s ease-in-out infinite alternate; }
+/* world-inner.flip 은 좌우 반전된 배경 — 마커 글자가 거울처럼 뒤집히지 않게 다시 뒤집는다 */
+.world-inner.flip .hotspot .marker { transform: translate(-50%, -50%) scaleX(-1); }
+.world-inner.flip .hotspot.lit .marker, .world-inner.flip .hotspot:hover .marker { transform: translate(-50%, -50%) scaleX(-1) scale(1.07); }
+.world-inner.flip .hotspot:active .marker { transform: translate(-50%, -50%) scaleX(-1) scale(.94); }
+.world-inner.flip .hotspot.deny .marker { animation: denyShakeFlip .4s; }
+@keyframes mkBreath {
+  0%, 100% { box-shadow: 0 2px 10px rgba(0, 0, 0, .72), 0 0 10px rgba(255, 170, 90, .08), inset 0 0 8px rgba(255, 190, 110, .05); }
+  50%      { box-shadow: 0 2px 10px rgba(0, 0, 0, .72), 0 0 19px rgba(255, 170, 90, .24), inset 0 0 12px rgba(255, 190, 110, .11); }
 }
-.hotspot .badge {
-  position: absolute; top: -4px; right: -6px; min-width: 26px; height: 26px; padding: 0 4px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; line-height: 1; border-radius: 13px;
-  background: rgba(8, 7, 6, .86); border: 1px solid rgba(255, 205, 140, .38); color: #ffe3b8;
-  opacity: 0; transform: scale(.7); transition: opacity .16s, transform .16s; pointer-events: none; z-index: 2;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+@keyframes hintPulse {
+  0%   { box-shadow: 0 2px 10px rgba(0, 0, 0, .72), 0 0 10px rgba(255, 190, 100, .22); }
+  100% { box-shadow: 0 0 26px rgba(255, 190, 100, .62), 0 0 0 1.5px rgba(255, 220, 150, .5), inset 0 0 14px rgba(255, 200, 120, .22); }
 }
-.hotspot:hover .badge, .hotspot.lit .badge, .hotspot:active .badge { opacity: 1; transform: scale(1); }
-.hotspot.deny .rim { animation: denyShake .4s; box-shadow: 0 0 0 2px rgba(255, 64, 40, .85), inset 0 0 26px rgba(255, 40, 20, .38); }
-.hotspot.done .rim { opacity: .22; animation: none; }
-.hotspot.done .rim::after { display: none; }
-.hotspot.done .badge { display: none; }
-@keyframes rimBreath { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
-@keyframes rimDust { 0% { background-position: 130% 0; } 100% { background-position: -110% 0; } }
-@keyframes denyShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+@keyframes denyShake { 0%, 100% { transform: translate(-50%, -50%) translateX(0); } 20% { transform: translate(-50%, -50%) translateX(-4px); } 45% { transform: translate(-50%, -50%) translateX(4px); } 70% { transform: translate(-50%, -50%) translateX(-2px); } }
+@keyframes denyShakeFlip { 0%, 100% { transform: translate(-50%, -50%) scaleX(-1) translateX(0); } 20% { transform: translate(-50%, -50%) scaleX(-1) translateX(4px); } 45% { transform: translate(-50%, -50%) scaleX(-1) translateX(-4px); } 70% { transform: translate(-50%, -50%) scaleX(-1) translateX(2px); } }
 
 /* ============================================================ REAR VIEW (뒤돌아보기) */
 .rear-layer { position: absolute; inset: 0; z-index: 22; overflow: hidden; background: #000; opacity: 0; visibility: hidden; pointer-events: none; }
@@ -389,36 +361,59 @@ body.has-locker-art .hv-frame { box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, .7
 .seek-kicker { font-family: var(--serif); font-weight: 900; letter-spacing: .5em; font-size: 22px; color: #ff5646; text-shadow: 0 0 20px rgba(255, 60, 40, .85); padding-left: .5em; }
 .seek-timer { width: 62%; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .13); overflow: hidden; margin-bottom: 16px; }
 .seek-timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff3b2e, #ffb13b); }
-.seek-doors { display: flex; gap: 12px; align-items: flex-end; padding: 0 14px 14px; }
+.seek-doors { display: flex; gap: 9px; align-items: flex-end; padding: 0 16px 30px; }
+/* v2.1 SEEK 3문 — 실사 문 사진(door_closed_frame.webp)을 잘라 3장 나란히.
+   문 카드 112×340 · 배경 188.6% 배율(가로 53%·세로 90.5% 크롭)으로 문 전체가 보이면서
+   금속 번호판 프레임(이미지 50.1%, 26.1%) 안에 숫자가 딱 들어간다. */
 .seek-door {
-  position: relative; width: 86px; height: 214px; padding: 0; border: 2px solid #2b2420; border-radius: 3px; background: #0a0806;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .85), inset 0 0 30px #000; cursor: pointer; touch-action: manipulation; outline: none;
+  position: relative; width: 112px; height: 340px; padding: 0; border: 0; border-radius: 3px;
+  background: #0a0806; cursor: pointer; touch-action: manipulation; outline: none;
+  box-shadow: 0 20px 34px rgba(0, 0, 0, .92), 0 6px 12px rgba(0, 0, 0, .8);
+  transition: transform .12s ease, box-shadow .2s;
 }
+.seek-door:active { transform: scale(.97); }
 .seek-door.picked { animation: seekPick .25s linear; }
 @keyframes seekPick { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
-.sd-leaf {
-  position: absolute; inset: 0; border-radius: 2px;
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .32) 0 2px, transparent 2px 21px),
-    linear-gradient(180deg, #3a2a1d 0%, #241710 40%, #2d1e14 70%, #1a100a 100%);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .65), inset 0 0 26px rgba(0, 0, 0, .72);
+.sd-art {
+  position: absolute; inset: 0; border-radius: 3px; overflow: hidden; pointer-events: none;
+  background-color: #15100c;
+  background-image: url(assets/door_closed_frame.webp);
+  background-repeat: no-repeat; background-position: 50% 100%; background-size: 188.6% auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 28px rgba(0, 0, 0, .45);
 }
 .sd-plate {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-  font-family: var(--serif); font-weight: 900; font-size: 19px; letter-spacing: .06em; color: #e8dcc2;
-  background: rgba(0, 0, 0, .5); padding: 4px 9px; border: 1px solid rgba(210, 190, 150, .3); border-radius: 2px;
-  text-shadow: 0 0 8px rgba(0, 0, 0, .95); white-space: nowrap;
+  position: absolute; left: 50.2%; top: 18.4%; transform: translate(-50%, -50%);
+  font-family: var(--serif); font-weight: 900; font-size: 9.5px; line-height: 1; letter-spacing: .04em;
+  padding: 1px 4px 1px 4.5px; border-radius: 1px; white-space: nowrap; pointer-events: none;
+  color: #f3e6c8; background: linear-gradient(180deg, rgba(11, 8, 6, .96), rgba(26, 18, 12, .96));
+  box-shadow: inset 0 0 5px #000, 0 1px 2px rgba(0, 0, 0, .55);
+  text-shadow: 0 0 4px rgba(255, 190, 120, .55);
 }
-.sd-knob { position: absolute; right: 10px; top: 52%; width: 8px; height: 8px; border-radius: 50%; background: #75613f; box-shadow: 0 0 6px #000; }
+.sd-glow {
+  position: absolute; inset: 0; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: linear-gradient(0deg, rgba(255, 196, 110, .32), rgba(255, 196, 110, .09) 10%, transparent 24%);
+  mix-blend-mode: screen; transition: opacity .25s;
+}
+/* 문 아래 틈새(이미지 하단 6.1%)에서 새어 나오는 황금빛 한 줄 + 바닥 볼륨 라이트 */
 .sd-leak {
-  position: absolute; left: 4%; right: 4%; bottom: -14px; height: 20px; border-radius: 50%; opacity: 0;
-  background: radial-gradient(ellipse at center, rgba(255, 202, 128, .98), rgba(255, 160, 70, .34) 46%, transparent 76%);
-  filter: blur(2px); transition: opacity .3s;
+  position: absolute; left: 9%; right: 9%; bottom: 6.1%; height: 2.2px; border-radius: 2px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 150, .9) 15%, #fff1c8 50%, rgba(255, 220, 150, .9) 85%, transparent);
+  box-shadow: 0 0 8px 1.5px rgba(255, 205, 120, .72), 0 0 20px 4px rgba(255, 160, 60, .36);
+  filter: blur(.5px); transition: opacity .25s;
 }
-.seek-door.leak .sd-leak { opacity: .95; animation: leakPulse 1.5s ease-in-out infinite; }
+.sd-spill {
+  position: absolute; left: -14%; right: -14%; bottom: -22px; height: 52px; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 58% 100% at 50% 0%, rgba(255, 206, 122, .64), rgba(255, 170, 70, .24) 46%, transparent 78%);
+  filter: blur(3px); transition: opacity .25s;
+}
+.seek-door.leak { box-shadow: 0 20px 34px rgba(0, 0, 0, .92), 0 8px 28px rgba(255, 170, 70, .24); }
+.seek-door.leak .sd-glow { opacity: 1; }
+.seek-door.leak .sd-leak { opacity: 1; animation: leakPulse 1.5s ease-in-out infinite; }
+.seek-door.leak .sd-spill { opacity: 1; animation: spillPulse 1.5s ease-in-out infinite; }
 @keyframes leakPulse { 0%, 100% { opacity: .68; transform: scaleX(.96); } 50% { opacity: 1; transform: scaleX(1.04); } }
+@keyframes spillPulse { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.03); } }
 
-.chase-hud { position: absolute; left: 0; right: 0; top: 84px; z-index: 41; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.chase-hud { position: absolute; left: 0; right: 0; top: calc(116px + env(safe-area-inset-top)); z-index: 41; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .chase-hud.on { display: flex; }
 .chase-label { font-family: var(--serif); font-weight: 900; letter-spacing: .5em; font-size: 19px; color: #ff5646; text-shadow: 0 0 18px rgba(255, 60, 40, .85); padding-left: .5em; }
 .chase-time { width: 70%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
@@ -456,9 +451,42 @@ body.has-locker-art .hv-frame { box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, .7
   background: rgba(8, 7, 6, .62); color: #f1e3cb; font-size: 14px; line-height: 1; padding: 0; cursor: pointer;
 }
 
+/* 실시간 목표 배지 — HUD 바로 아래 1줄 (z 54 · 위험 경고 상태는 .danger) */
+.goal-hud {
+  position: absolute; left: 50%; top: calc(78px + env(safe-area-inset-top)); transform: translate(-50%, -5px);
+  z-index: 54; width: max-content; max-width: 94%; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 14px; border-radius: 16px; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(18, 13, 10, .78), rgba(6, 5, 4, .86));
+  border: 1px solid rgba(255, 205, 140, .36);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .55), inset 0 0 12px rgba(255, 190, 110, .07);
+  color: #ffe7c4; font-size: 12.5px; letter-spacing: .02em; font-weight: 600;
+  opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, border-color .2s, box-shadow .2s;
+}
+.goal-hud.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.goal-txt { display: block; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+.goal-hud.flash { animation: goalFlash .6s ease-out; }
+@keyframes goalFlash {
+  0%   { box-shadow: 0 4px 14px rgba(0, 0, 0, .55); border-color: rgba(255, 205, 140, .36); }
+  22%  { box-shadow: 0 0 24px rgba(255, 190, 100, .62), 0 0 0 2px rgba(255, 222, 155, .78), inset 0 0 18px rgba(255, 200, 120, .26); border-color: rgba(255, 228, 170, .96); }
+  100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .55); border-color: rgba(255, 205, 140, .36); }
+}
+.goal-hud.intro { animation: goalIntro 2.4s ease-out; }
+@keyframes goalIntro {
+  0%   { opacity: 0; transform: translate(-50%, -16px) scale(.9); }
+  14%  { opacity: 1; transform: translate(-50%, 0) scale(1.06); box-shadow: 0 0 34px rgba(255, 190, 100, .78), 0 0 0 2px rgba(255, 228, 170, .92); border-color: rgba(255, 236, 190, 1); }
+  55%  { transform: translate(-50%, 0) scale(1); box-shadow: 0 0 22px rgba(255, 190, 100, .5), 0 0 0 1px rgba(255, 220, 150, .6); }
+  100% { transform: translate(-50%, 0) scale(1); box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
+}
+.goal-hud.danger {
+  border-color: rgba(255, 120, 90, .74); color: #ffd9cf;
+  background: linear-gradient(180deg, rgba(42, 10, 8, .82), rgba(12, 4, 3, .88));
+  box-shadow: 0 0 20px rgba(255, 70, 40, .42), inset 0 0 14px rgba(255, 70, 40, .2);
+}
+
 /* 산소 */
 .oxygen {
-  position: absolute; left: 50%; transform: translateX(-50%); top: 78px; z-index: 56;
+  position: absolute; left: 50%; transform: translateX(-50%); top: calc(116px + env(safe-area-inset-top)); z-index: 56;
   display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px;
   background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .14);
   opacity: 0; visibility: hidden; transition: opacity .15s;
@@ -471,18 +499,7 @@ body.has-locker-art .hv-frame { box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, .7
 .oxygen.low { animation: lowPulse .5s ease-in-out infinite alternate; border-color: rgba(255, 90, 60, .6); }
 @keyframes lowPulse { 0% { box-shadow: 0 0 0 rgba(255, 70, 40, 0); } 100% { box-shadow: 0 0 18px rgba(255, 70, 40, .55); } }
 
-/* 튜토리얼 칩 */
-.tutorial {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--dockH) + 16px + env(safe-area-inset-bottom)); z-index: 56;
-  display: flex; justify-content: center; pointer-events: none;
-  opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s;
-}
-.tutorial.on { opacity: 1; transform: none; }
-.tut-chip {
-  background: rgba(8, 6, 5, .84); border: 1px solid rgba(255, 205, 140, .42); color: #ffe6c2;
-  font-size: 13px; padding: 7px 14px; border-radius: 20px; letter-spacing: .03em;
-  box-shadow: 0 0 16px rgba(255, 170, 90, .2);
-}
+/* (v2.1) 하단 튜토리얼 칩 폐기 → 상단 실시간 목표 배지(#goalHud)가 같은 역할을 대신한다 */
 
 /* ============================================================ DOCK */
 .dock {
@@ -503,13 +520,31 @@ body.has-locker-art .hv-frame { box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, .7
 .db-txt { font-size: 10.5px; letter-spacing: .02em; white-space: nowrap; }
 .dock-main { border-color: rgba(255, 205, 140, .24); background: linear-gradient(180deg, rgba(56, 42, 30, .94), rgba(18, 13, 10, .97)); }
 .dock-btn.is-on { border-color: rgba(255, 214, 130, .78); box-shadow: inset 0 0 18px rgba(255, 196, 110, .22), 0 0 12px rgba(255, 190, 90, .25); }
+/* v2.1: 지금 상황에서 눌러야 할 독 버튼에만 은은한 테두리 펄스 */
+.dock-btn.is-suggested {
+  border-color: rgba(255, 218, 140, .88);
+  box-shadow: 0 0 0 1.5px rgba(255, 218, 140, .38), 0 0 18px rgba(255, 190, 90, .42), inset 0 0 18px rgba(255, 200, 110, .16);
+  animation: suggestPulse 1.15s ease-in-out infinite alternate;
+}
+@keyframes suggestPulse {
+  0%   { box-shadow: 0 0 0 1px rgba(255, 218, 140, .22), 0 0 8px rgba(255, 190, 90, .2), inset 0 0 10px rgba(255, 200, 110, .08); }
+  100% { box-shadow: 0 0 0 2px rgba(255, 224, 150, .58), 0 0 26px rgba(255, 190, 90, .58), inset 0 0 22px rgba(255, 200, 110, .24); }
+}
+.dock-btn.is-suggested .db-txt { color: #fff1d8; }
 .dock-btn.urgent { animation: urgentPulse .4s ease-in-out infinite alternate; border-color: #ff6a4a; box-shadow: 0 0 20px rgba(255, 70, 40, .62), inset 0 0 18px rgba(255, 70, 40, .3); }
+.dock-btn.urgent.is-suggested { animation: urgentSuggestPulse .4s ease-in-out infinite alternate; border-color: #ff8466; }
+@keyframes urgentSuggestPulse {
+  0%   { filter: brightness(.95); box-shadow: 0 0 0 1px rgba(255, 120, 80, .42), 0 0 14px rgba(255, 70, 40, .5), inset 0 0 14px rgba(255, 70, 40, .22); }
+  100% { filter: brightness(1.28); box-shadow: 0 0 0 2px rgba(255, 130, 90, .82), 0 0 28px rgba(255, 70, 40, .82), inset 0 0 22px rgba(255, 70, 40, .34); }
+}
 @keyframes urgentPulse { 0% { filter: brightness(.92); } 100% { filter: brightness(1.28); } }
 .stage.in-hide #btn-go, .stage.in-hide #btn-light, .stage.in-hide #btn-look { opacity: .32; }
+/* 숨은 채 사물함 틈으로 볼 때는 방 안 마커가 틈새로 비치지 않게 숨긴다 */
+.stage.in-hide .hotspot .marker { opacity: 0; animation: none; transition: opacity .12s; }
 
 /* ============================================================ TOAST */
 .toast {
-  position: absolute; left: 50%; top: 112px; transform: translate(-50%, -10px); z-index: 70;
+  position: absolute; left: 50%; top: calc(118px + env(safe-area-inset-top)); transform: translate(-50%, -10px); z-index: 70;
   display: flex; align-items: center; gap: 10px; max-width: 86%;
   padding: 8px 14px 8px 9px; border-radius: 14px;
   background: rgba(10, 8, 7, .92); border: 1px solid rgba(255, 205, 140, .38);
